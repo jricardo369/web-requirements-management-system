@@ -1,0 +1,35 @@
+<div class='magnus'>
+	<img src="assets/img/company-logo-label.png" class='logo'>
+	<h1>Sistema de requerimientos</h1>
+	<h3>Reinicio de contraseña</h3>
+	<form>
+		<div class='iigwo-input' style="margin-top: 10px;">
+			<input [(ngModel)]='password' name='password' placeholder="Contraseña nueva" type="password">
+		</div>
+		<div class='iigwo-input'>
+			<input [(ngModel)]='confirmPassword' name='password' placeholder="Confirmar contraseña nueva" type="password">
+		</div>
+		<button class='iigwo accent' (click)='reiniciar()'>
+			Reiniciar contraseña</button>
+        <div style="margin: 15px 0px 0px 100px;">
+            <a class="rec" (click)='cancelar()'>Regresar</a>
+        </div>
+		<!-- LOADING -->
+		<div class='iigwo-loading' *ngIf="loading">
+			<mat-spinner></mat-spinner>
+		</div>
+
+	</form>
+	<h4 style="text-align: center;margin-top: 32px;">© AGILETHOUGHT / 2022</h4>
+	<h5>Versión 2.0</h5>
+	
+</div>
+
+<!-- DIALOGS -->
+<div *ngIf="dialogVisible" class='iigwo-dialog-background'>
+	<div class='iigwo-dialog'>
+		<h3>{{dialogTitle}}</h3>
+		<p>{{dialogText}}</p>
+		<button class='iigwo accent' (click)='dialogVisible=false'><label>Aceptar</label></button>
+	</div>
+</div>

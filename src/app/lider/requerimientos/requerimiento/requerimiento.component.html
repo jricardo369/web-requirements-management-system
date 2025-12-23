@@ -1,0 +1,753 @@
+<app-nav></app-nav>
+<div class='workspace-nav' [ngClass]="{
+    shortened: utilService.workspaceNavMenuShortened
+}">
+    <lider-nav-component *ngIf='userRole=="lider"'></lider-nav-component>
+    <consultor-nav-component *ngIf='userRole=="consultor"'></consultor-nav-component>
+	<tester-nav-component *ngIf='userRole=="tester"'></tester-nav-component>
+</div>
+<div class='workspace' [ngClass]="{
+    opened: utilService.workspaceNavMenuShortened
+}">
+    <div class='main'>
+
+        <div class='menu'>
+
+            <button class='iigwo' routerLink=".." style="background: none;margin-right: 24px;margin-left: -12px;">
+                <mat-icon svgIcon="arrow-back"></mat-icon>
+            </button>
+
+            <label class='home'>{{ creando ? 'Crear Requerimiento' : requerimiento.idRequerimiento}}</label>
+
+            <button class='iigwo' (click)='refrescar()' *ngIf="!creando">
+                <mat-icon svgIcon="refresh"></mat-icon>
+                <label>Refrescar</label>
+            </button>
+
+            <button class='iigwo' (click)='mostrarConfirmacionParaEliminar = true'
+                *ngIf="!creando && userRole=='lider'">
+                <mat-icon svgIcon="delete"></mat-icon>
+                <label>Eliminar</label>
+            </button>
+
+            <button class='iigwo' (click)='crearTarea()' *ngIf='tab==3'>
+				<mat-icon svgIcon="add"></mat-icon>
+				<label>{{userRole=="tester" ? "Crear incidencia" : "Crear tarea"}}</label>
+			</button>
+
+        </div>
+
+    </div>
+    <div class='content'>
+        <div class='tab-panel'>
+            <div class='tab-navigation'>
+                <button class='{{"iigwo" + (tab==1?" accent":"")}}' (click)='tab=1'><label>Datos de requerimiento</label></button>
+                <button class='{{"iigwo" + (tab==4?" accent":"")}}' (click)='tab=4' *ngIf='userRole!="tester"'><label>Tiempo invertido</label></button>
+                <button class='{{"iigwo" + (tab==2?" accent":"")}}' (click)='tab=2'><label>Bitácora</label></button>
+                <button class='{{"iigwo" + (tab==3?" accent":"")}}' (click)='tab=3'><label>{{userRole=="tester" ? "Incidencias" : "Tareas"}}</label></button>
+            </div>
+            <div class='tab-content' *ngIf='tab==1'>
+                <div class='iigwo-row'>
+                    <div class='iigwo-col'>
+
+                        <div [ngClass]="{'iigwo-input' : true, 'error': errores.id}" *ngIf="creando==false">
+                            <label>Interno</label>
+                            <input [(ngModel)]="requerimiento.id" type="number" [attr.readonly]="creando ? null : false"
+                                readonly>
+                        </div>
+
+                        <div [ngClass]="{'iigwo-input' : true, 'error': errores.idRequerimiento}">
+                            <label>Id del Requerimiento</label>
+                            <input [(ngModel)]="requerimiento.idRequerimiento" type="string"
+                                [attr.readonly]="creando || userRole == 'lider' ? null : false" [readonly]='userRole!="lider"'>
+                        </div>
+                        <p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.idRequerimiento">{{errores.idRequerimiento}}</p>
+
+                        <div [ngClass]="{'iigwo-input' : true, 'error': errores.idProyecto}">
+                            <label>Id del Proyecto/Ticket</label>
+                            <input [(ngModel)]="requerimiento.idProyecto" type="string" [attr.readonly]="creando || userRole == 'lider' ? null : false" [readonly]='userRole!="lider"'>
+                        </div>
+                        <p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.idProyecto">{{errores.idProyecto}}</p>
+            
+
+                        <div [ngClass]="{'iigwo-input' : true, 'error': errores.descripcion}">
+                            <label>Descripción</label>
+                            <input [(ngModel)]="requerimiento.descripcion" type="string" [readonly]='userRole!="lider"'>
+                        </div>
+                        <p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.descripcion">
+                            {{errores.descripcion}}</p>
+
+                        <div [ngClass]="{'iigwo-input' : true, 'error': errores.ricefw}">
+                            <label>RICEFW</label>
+                            <select [(ngModel)]="requerimiento.ricefw.id" [disabled]='userRole!="lider"'>
+                                <option *ngFor="let f of ricefws" [ngValue]="f.id">{{f.descripcion}}</option>
+                            </select>
+                        </div>
+                        <p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.ricefw">
+                            {{errores.ricefw}}</p>
+
+                        <div [ngClass]="{'iigwo-input' : true, 'error': errores.proyecto}">
+                            <label>Proyecto</label>
+                            <select [(ngModel)]="requerimiento.proyecto.id" [disabled]='userRole!="lider"'>
+                                <option *ngFor="let f of proyectos" [ngValue]="f.id">{{f.nombre}}</option>
+                            </select>
+                        </div>
+                        <p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.proyecto">
+                            {{errores.proyecto}}</p>
+
+                        <div [ngClass]="{'iigwo-input' : true, 'error': errores.fechaInicio}">
+                            <label>Fecha inicio</label>
+                            <input [(ngModel)]="requerimiento.fechaInicio" type="Date" [readonly]='userRole!="lider"'>
+                        </div>
+                        <p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.fechaInicio">
+                            {{errores.fechaInicio}}</p>
+
+                        <div [ngClass]="{'iigwo-input' : true, 'error': errores.fechaFin}">
+                            <label>Fecha fin</label>
+                            <input [(ngModel)]="requerimiento.fechaFin" type="Date" [readonly]='userRole!="lider"'>
+                        </div>
+                        <p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.fechaFin">
+                            {{errores.fechaFin}}</p>
+
+                        <div [ngClass]="{'iigwo-input' : true, 'error': errores.funcional}">
+                            <div class="wrapper">
+                                <label>
+                                    <div style="display: inline;">Funcional</div>
+                                    <a (click)='mostrarCrearFuncional = true' *ngIf="creando">Crear nuevo funcional</a></label>
+                            </div>
+                            <select [(ngModel)]="requerimiento.funcional.id" [disabled]='userRole!="lider"'>
+                                <option *ngFor="let f of funcionales" [ngValue]="f.id">{{f.nombre}}</option>
+                            </select>
+                        </div>
+                        <p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.proyecto">
+                            {{errores.proyecto}}</p>
+                        
+                        <div class='iigwo-panel' style="padding: 8px 12px; width: 308px;">
+                            <label style="display:block; margin-bottom: 4px;">Consultores</label>
+                            <p style="color:#D32F2F; margin-top: 2px; margin-bottom: 8px; font-size: 12px;"
+                                *ngIf="errores.consultores">{{errores.consultores}}</p>
+                            <p style="margin-bottom: 8px; font-size: 11px;" *ngIf='userRole=="lider"'>Presiona el botón de abajo para agregar mas
+                                consultores</p>
+                            <div *ngFor="let e of requerimiento.consultores" class="img_avatar" style="width: fit-content; height: auto; display: inline-block;">
+                                <div class="eliminar_usuario">
+                                    <img [src]="mostrarFotoResponsable(e.id)" style="border-radius: 50%; height: 24px !important; display: inline-block !important; background-color: white !important;" [title]="e.nombre">
+                                    <mat-icon svgIcon="delete" (click)="removerConsultor(e)" class="eliminar_usuario_icon" *ngIf='userRole=="lider"'></mat-icon>
+                                </div>
+                            </div>
+
+                            <div class="dropdown dropdown-active" *ngIf='userRole=="lider"'>
+                                <button class="iigwo" (click)="mostrarConsultores = !mostrarConsultores" style="margin-bottom: 0;">{{!mostrarConsultores ? 'Agregar consultor' : 'Finalizar'}}</button>
+                                <div class="iigwo-input currency" style="display: inline-flex; height: 32px; margin: 0" *ngIf="mostrarConsultores">
+                                    <input type="text" style="margin-top: auto; margin-bottom: auto; width: 226px;" [(ngModel)]="buscarConsultor" (ngModelChange)="busquedaConsultor()">
+                                    <span><mat-icon svgIcon="search"></mat-icon></span>
+                                </div>
+                                <div class="dropdown-content" [ngStyle]="{'display': mostrarConsultores? 'block' : 'none'}">
+                                    <a *ngFor="let c of consultores" (click)="agregarConsultor(c)" [ngClass]="{'a_selected': verificarConsultorIncluido(c.id)}">{{c.nombre}}</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div [ngClass]="{'iigwo-input' : true, 'error': errores.estatusLider}">
+                            <label>Estatus lider</label>
+                            <select [(ngModel)]="requerimiento.estatusLider.id" [disabled]='userRole!="lider"'>
+                                <option *ngFor="let f of estatusesLider" [ngValue]="f.id">{{f.descripcion}}</option>
+                            </select>
+                        </div>
+                        <p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.estatusLider">
+                            {{errores.estatusLider}}</p>
+
+                        <div [ngClass]="{'iigwo-input' : true, 'error': errores.estatus}">
+                            <label>Estatus</label>
+                            <select [(ngModel)]="requerimiento.estatus.id">
+                                <option *ngFor="let f of estatuses" [ngValue]="f.id">{{f.descripcion}}</option>
+                            </select>
+                        </div>
+                        <p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.estatus">
+                            {{errores.estatus}}</p>
+
+                        <div [ngClass]="{'iigwo-input' : true, 'error': errores.fechaDeTerminacionReal}">
+                            <label>Fecha de terminación real</label>
+                            <input [(ngModel)]="requerimiento.fechaDeTerminacionReal" type="Date"
+                                [readonly]='userRole!="lider"'>
+                        </div>
+                        <p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;"
+                            *ngIf="errores.fechaDeTerminacionReal">{{errores.fechaDeTerminacionReal}}</p>
+                    </div>
+
+                    <!-- <div class='iigwo-col' *ngIf='userRole!="tester"'>
+
+                        <div class='iigwo-panel' *ngIf='userRole=="lider"'>
+
+                            <label style="display:block;">Gestión del proyecto</label>
+                            <p style="margin-bottom: 24px; font-size: 11px;">Información generada del lado del cliente, los
+                                valores no se actualizan conforme cambia la estimación sino hasta que
+                                guarda los cambios y abre nuevamente la pantalla o presiona el botón actualizar</p>
+
+                            <div style="display: flex">
+                                <div [ngClass]="'iigwo-input'" style="width: 192px">
+                                    <label>BAC</label>
+                                    <p style="margin-bottom: 8px; font-size: 11px;">Budget at completion</p>
+                                    <input [(ngModel)]="gestion.bac" type="number" readonly>
+                                </div>
+
+                                <div [ngClass]="'iigwo-input'" style="width: 192px">
+                                    <label>AC</label>
+                                    <p style="margin-bottom: 8px; font-size: 11px;">Actual cost</p>
+                                    <input [(ngModel)]="gestion.ac" type="number" readonly>
+                                </div>
+                            </div>
+
+                            <div style="display: flex">
+                                <div [ngClass]="'iigwo-input'" style="width: 192px">
+                                    <label>Planned completion</label>
+                                    <p style="margin-bottom: 8px; font-size: 11px;">(%)</p>
+                                    <input [(ngModel)]="gestion.plannedCompletionPercent" type="number" readonly>
+                                </div>
+
+                                <div [ngClass]="'iigwo-input'" style="width: 192px">
+                                    <label>PV</label>
+                                    <p style="margin-bottom: 8px; font-size: 11px;">Planned value</p>
+                                    <input [(ngModel)]="gestion.pv" type="number" readonly>
+                                </div>
+                            </div>
+
+                            <div style="display: flex">
+                                <div [ngClass]="'iigwo-input'" style="width: 192px">
+                                    <label>Actual completion</label>
+                                    <p style="margin-bottom: 8px; font-size: 11px;">(%)</p>
+                                    <input [(ngModel)]="gestion.actualCompletionPercent" type="number" readonly>
+                                </div>
+
+                                <div [ngClass]="'iigwo-input'" style="width: 192px">
+                                    <label>EV</label>
+                                    <p style="margin-bottom: 8px; font-size: 11px;">Earned value</p>
+                                    <input [(ngModel)]="gestion.ev" type="number" readonly>
+                                </div>
+                            </div>
+
+                            <div style="display: flex">
+                                <div [ngClass]="'iigwo-input'" style="width: 192px">
+                                    <label>CPI</label>
+                                    <p style="margin-bottom: 8px; font-size: 11px;">Cost performance index</p>
+                                    <input [(ngModel)]="gestion.cpi" type="number" readonly>
+                                </div>
+
+                                <div [ngClass]="'iigwo-input'" style="width: 192px">
+                                    <label>SPI</label>
+                                    <p style="margin-bottom: 8px; font-size: 11px;">Schedule performance index</p>
+                                    <input [(ngModel)]="gestion.spi" type="number" readonly>
+                                </div>
+                            </div>
+
+                            <hr style="margin: 12px 12px 12px 0px;">
+                            <p style="font-size:11px;">La <i>Planned completion</i> se calcula dividiendo las horas
+                                transcurridas ({{horasTranscurridas}} son las horas que
+                                han pasado entre la fecha inicio y la fecha de terminación —o <i>ahora</i>, si aun no se alcanza
+                                o se define la fecha de terminación) entre
+                                el estimado en horas ({{requerimiento.estimadoEnHoras}})</p>
+
+                        </div>
+
+                    </div> -->
+                    
+                    <div class='iigwo-col' *ngIf='userRole!="tester"'>
+
+                        <div class='iigwo-panel'>
+                            <label style="display:block;">Estimación</label>
+                            <p style="margin-bottom: 12px; font-size: 11px;">Estimación segmentada por actividad en horas</p>
+
+                            <div [ngClass]="{'iigwo-input' : true, 'error': errores.estimadoEnHoras}" *ngIf='userRole=="lider"'>
+                                <label style="color:#000">Horas</label>
+                                <p style="margin-top: 2px;margin-bottom: 8px;font-size: 11px;"
+                                    *ngIf='userRole=="lider" && requerimiento.estimadoEnHoras != requerimiento.estimacion.horas'>
+                                    El estimado actual en el sistema es de <span
+                                        style="color:#000">{{requerimiento.estimadoEnHoras}}</span> horas, se actualizará a
+                                    <span style="color:#000">{{requerimiento.estimacion.horas}}</span> en cuanto haga click en
+                                    el botón guardar
+                                </p>
+                                <input [ngModel]="requerimiento.estimacion.horas" type="number" min="0" readonly>
+                            </div>
+                            <p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.estimadoEnHoras">
+                                {{errores.estimadoEnHoras}}</p>
+
+                            <div [ngClass]="{'iigwo-input' : true, 'error': errores.costoPorHora}" *ngIf='userRole=="lider"'>
+                                <label>Costo por hora</label>
+                                <input [(ngModel)]="requerimiento.costoPorHora" type="number" [readonly]='userRole!="lider"'>
+                            </div>
+                            <p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.costoPorHora">
+                                {{errores.costoPorHora}}</p>
+
+                            <div class='iigwo-input' *ngIf='userRole=="lider"'>
+                                <label>Costo calculado</label>
+                                <input [(ngModel)]="requerimiento.costoPorHora * requerimiento.estimadoEnHoras" type="number"
+                                    readonly>
+                            </div>
+
+                            <hr style="margin-right: 12px;" *ngIf='userRole=="lider"'>
+
+                            <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}">
+                                <label>Recepción</label>
+                                <input [(ngModel)]="requerimiento.estimacion.recepcion" type="number" min="0"
+                                    [readonly]='userRole!="lider"'>
+                            </div>
+
+                            <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}">
+                                <label>Diseño técnico</label>
+                                <input [(ngModel)]="requerimiento.estimacion.dt" type="number" min="0"
+                                    [readonly]='userRole!="lider"'>
+                            </div>
+
+                            <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}">
+                                <label>Codificación</label>
+                                <input [(ngModel)]="requerimiento.estimacion.codificacion" type="number" min="0"
+                                    [readonly]='userRole!="lider"'>
+                            </div>
+
+                            <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}">
+                                <label>Peer review del código</label>
+                                <input [(ngModel)]="requerimiento.estimacion.peerReviewDelCodigo" type="number" min="0"
+                                    [readonly]='userRole!="lider"'>
+                            </div>
+
+                            <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}">
+                                <label>Cambios por peer review del código</label>
+                                <input [(ngModel)]="requerimiento.estimacion.cambiosPeerReviewDelCodigo" type="number" min="0"
+                                    [readonly]='userRole!="lider"'>
+                            </div>
+
+                            <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}">
+                                <label>Especificación técnica</label>
+                                <input [(ngModel)]="requerimiento.estimacion.especificacionTecnica" type="number" min="0"
+                                    [readonly]='userRole!="lider"'>
+                            </div>
+
+                            <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}">
+                                <label>Peer review de especificación técnica</label>
+                                <input [(ngModel)]="requerimiento.estimacion.peerReviewDeEspecificacionTecnica" type="number"
+                                    min="0" [readonly]='userRole!="lider"'>
+                            </div>
+
+                            <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}">
+                                <label>Pruebas DEV</label>
+                                <input [(ngModel)]="requerimiento.estimacion.pruebasDev" type="number" min="0"
+                                    [readonly]='userRole!="lider"'>
+                            </div>
+
+                            <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}">
+                                <label>Pruebas QAS</label>
+                                <input [(ngModel)]="requerimiento.estimacion.pruebasQas" type="number" min="0"
+                                    [readonly]='userRole!="lider"'>
+                            </div>
+
+                            <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}">
+                                <label>Cambios por pruebas QAS</label>
+                                <input [(ngModel)]="requerimiento.estimacion.cambiosPorPruebasQas" type="number" min="0"
+                                    [readonly]='userRole!="lider"'>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <hr style="margin:24px 0;">
+
+                <button class='iigwo accent' (click)="creando ? crear() : guardar()"
+                    *ngIf="userRole=='lider'"><label>{{creando ? 'Crear' : 'Guardar'}}</label></button>
+                <button class='iigwo accent' (click)="creando ? crear() : guardarEstatus()"
+                    *ngIf="userRole=='consultor'"><label>{{creando ? 'Crear' : 'Guardar'}}</label></button>
+                <button class='iigwo' (click)='cancelar()'><label>Cancelar</label></button>
+
+            </div>
+            <div class='tab-content' *ngIf='tab==2'>
+
+                <label style="display:block;">Bitacora de cambios de estatus</label>
+                <p style="margin-top: 2px;margin-bottom: 8px;font-size: 11px;">Lista de requerimientos pertenecientes a este
+                    proyecto</p>
+                <table class='big'>
+                    <tr>
+                        <th class='accent'>Id</th>
+                        <th class='accent'>Fecha</th>
+                        <th class='accent'>Descripción</th>
+                        <th class='accent'>Usuario</th>
+                    </tr>
+                    <tr
+                        *ngFor='let e of requerimiento.bitacoraDeCambiosDeEstatus | slice:paginacionBitacoraDeCambiosDeEstatus.begin:paginacionBitacoraDeCambiosDeEstatus.end'>
+                        <td class='accent number'>{{e.id}}</td>
+                        <td class='accent Date'>{{e.fecha}}</td>
+                        <td class='accent string'>{{e.descripcion}}</td>
+                        <td class='accent Usuario'>{{e.usuario.nombre}}</td>
+                    </tr>
+                    <tr *ngIf="requerimiento.bitacoraDeCambiosDeEstatus">
+                        <td colspan="99" style="text-align: right;line-height: 24px;" class="mini">
+                            Registros por página
+                            <select [(ngModel)]="paginacionBitacoraDeCambiosDeEstatus.size"
+                                (ngModelChange)="paginacionBitacoraDeCambiosDeEstatus.fix()"
+                                style="margin: 0 8px; font-family: regular; height: 24px;">
+                                <option value="10">10</option>
+                                <option value="20">20</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                            {{paginacionBitacoraDeCambiosDeEstatus.begin + 1}}-{{paginacionBitacoraDeCambiosDeEstatus.end}} de
+                            {{paginacionBitacoraDeCambiosDeEstatus.array.length}}
+                            <button class="iigwo small" style="margin: 0 0 0 8px; padding:0;"
+                                (click)="paginacionBitacoraDeCambiosDeEstatus.back();">
+                                <mat-icon svgIcon="arrow-back"></mat-icon>
+                            </button>
+                            <button class="iigwo small" style="margin: 0 0 0 8px; padding:0;"
+                                (click)="paginacionBitacoraDeCambiosDeEstatus.forward();">
+                                <mat-icon svgIcon="arrow-forward"></mat-icon>
+                            </button>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- <hr style="margin:24px 0;">
+
+                <button class='iigwo accent' (click)="creando ? crear() : guardar()"
+                    *ngIf="userRole=='lider'"><label>{{creando ? 'Crear' : 'Guardar'}}</label></button>
+                <button class='iigwo accent' (click)="creando ? crear() : guardarEstatus()"
+                    *ngIf="userRole=='consultor'"><label>{{creando ? 'Crear' : 'Guardar'}}</label></button>
+                <button class='iigwo' (click)='cancelar()'><label>Cancelar</label></button> -->
+
+            </div>
+            <div class='tab-content' *ngIf='tab==3'>
+
+                <h4 style="margin: 0 0 12px 0">Tablero de {{userRole == "tester" ? "Incidencias" : "Tareas"}}</h4>
+                <p style="margin-top: -6px; margin-bottom: 18px; font-size: 13px;">
+                    {{userRole == "tester" ? "Incidencias" : "Tareas"}} relacionadas con este requerimiento
+                </p>
+                
+                <table class='big'>
+                    <tr>
+                        <td colspan="7" class='accent' style="
+                            font-size:11px;
+                            text-align: right;
+                            padding-right: 6px;
+                            color: #009688;
+                            padding-bottom: 2px;
+                            ">Total de tareas: {{totalTareas}} reqs.</td>
+                    </tr>
+                    <tr>
+                        <th class='accent'>Id</th>
+                        <th class='accent'>Tipo</th>
+                        <th class='accent'>Titulo</th>
+                        <th class='accent'>Responsables</th>
+                        <th class='accent'>Prioridad</th>
+                        <th class='accent'>Estatus</th>
+                        <th class='accent'>Usuario Creador</th>
+                    </tr>
+                    <tr
+                        *ngFor='let t of tareas | slice:paginacionTareas.begin:paginacionTareas.end'>
+                        <td class='accent number'><a (click)='editarTarea(t.idTarea)'>{{t.idTarea}}</a></td>
+                        <td class='accent Usuario'>{{t.tipoTarea.descripcion}}</td>
+                        <td class='accent Usuario'><a (click)='editarTarea(t.idTarea)'>{{t.titulo}}</a></td>
+                        <td class='accent Usuario'>{{mostrarResponsables(t.responsables)}}</td>
+                        <td class='accent Usuario' style="display: inline-flex;">
+                            <mat-icon [svgIcon]="t.prioridad == 1 || t.prioridad == 2 ? 'arrow-up' : 'arrow-down'" style="height: 18px; margin-left: -6px;" [ngStyle]="{'color': t.prioridad == 1 ? 'red' :  t.prioridad == 2 ? 'orange' :  t.prioridad == 3 ? 'green' : 'yellowgreen'}"></mat-icon>
+                            <p style="font-size: 12px;
+                            margin: 0;">
+                            {{t.prioridad == 1 ? 'Urgente' :
+                            t.prioridad == 2 ? 'Alta' :
+                            t.prioridad == 3 ? 'Media' : 
+                            t.prioridad == 4 ? 'Baja' : '???'}}
+                            </p>
+                        </td>
+                        <td class='accent Estatus' style='white-space: nowrap;'>
+                            <span class="badge-status" 
+                                [class]='t.estatusTarea.id == "1" ? "OH" :
+                                        t.estatusTarea.id == "2" ? "DT" : 
+                                        t.estatusTarea.id == "3" ? "A0" : 
+                                        t.estatusTarea.id == "4" ? "T0" : "CR"'>
+                                {{t.estatusTarea.descripcion}}
+                            </span>
+                        </td>
+                        <td class='accent Usuario'>{{mostrarCreador(t.creador)}}</td>
+                    </tr>
+                    <tr *ngIf="requerimiento.bitacoraDeCambiosDeEstatus">
+                        <td colspan="99" style="text-align: right;line-height: 24px;" class="mini">
+                            Registros por página
+                            <select [(ngModel)]="paginacionTareas.size"
+                                (ngModelChange)="paginacionTareas.fix()"
+                                style="margin: 0 8px; font-family: regular; height: 24px;">
+                                <option value="10">10</option>
+                                <option value="20">20</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                            {{paginacionTareas.begin + 1}}-{{paginacionTareas.end}} de
+                            {{paginacionTareas.array.length}}
+                            <button class="iigwo small" style="margin: 0 0 0 8px; padding:0;"
+                                (click)="paginacionTareas.back();">
+                                <mat-icon svgIcon="arrow-back"></mat-icon>
+                            </button>
+                            <button class="iigwo small" style="margin: 0 0 0 8px; padding:0;"
+                                (click)="paginacionTareas.forward();">
+                                <mat-icon svgIcon="arrow-forward"></mat-icon>
+                            </button>
+                        </td>
+                    </tr>
+                </table>
+
+            </div>
+            <div class='tab-content' *ngIf='tab==4'>
+                <div class='iigwo-row'>
+
+                    <div class='iigwo-col' *ngIf='userRole!="tester"'>
+
+                        <div [class]='userRole == "lider" ? "iigwo-panel" : "iigwo-panel"'>
+
+                            <label style="display:block;">Tiempo invertido</label>
+                            <p style="margin-bottom: 12px; font-size: 11px;">Tiempo invertido en horas segmentado por actividad
+                            </p>
+
+                            <div style="display:flex;">
+                                <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}" style="width: 192px">
+                                    <label>Recepción</label>
+                                    <input [(ngModel)]="costo.recepcion" type="number" min="0"
+                                        [readonly]='userRole=="lider" || costo.recepcionTerminada'>
+                                </div>
+                                <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}">
+                                    <label>Estado</label>
+                                    <label class="switch">
+                                        <input [(ngModel)]="costo.recepcionTerminada" type="checkbox"
+                                            [disabled]='userRole=="lider"'>
+                                        <div class="slider"></div>
+                                        {{costo.recepcionTerminada == true ? 'Terminado' : 'Pendiente'}}
+                                    </label>
+                                </div>
+                            </div>
+                            <!--
+                            <a *ngIf="userRole=='lider'" (click)="costo.mostrarDetalleDeRecepcion=true" 
+                                style=" font-size: 11px; display: block; margin-top: -12px; margin-bottom: 24px">Ver detalle</a>
+                            <div *ngIf="costo.mostrarDetalleDeRecepcion" style="position: absolute;background: white;z-index: 100;margin-top: -84px;box-shadow: 0 4px 8px 0 rgba(0,0,0,0.25); max-width:294px;" class="iigwo-panel grow-intro">
+                                <label>Recepción</label>
+                                <a (click)="costo.mostrarDetalleDeRecepcion=false" style=" font-size: 11px; display: block; margin-top: 2px; margin-right: 12px; float: right;">Ocultar detalle</a>
+                                <p style="font-size: 11px">Información detallada</p>
+                                <table style="margin-left: -5px; margin-bottom: 12px; width: 100%;">
+                                    <tr>
+                                        <th class='accent'>Consultor</th>
+                                        <th class='number accent'>Horas</th>
+                                        <th class='accent'>Estado</th>
+                                    </tr>
+                                    <tr>
+                                        <td class='accent'>GUS</td>
+                                        <td class='number accent'>4</td>
+                                        <td class='accent'>Terminado</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            -->
+
+                            <div style="display:flex;">
+                                <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}" style="width: 192px">
+                                    <label>Diseño técnico</label>
+                                    <input [(ngModel)]="costo.dt" type="number" min="0"
+                                        [readonly]='userRole=="lider" || costo.dtTerminado'>
+                                </div>
+                                <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}">
+                                    <label>Estado</label>
+                                    <label class="switch">
+                                        <input [(ngModel)]="costo.dtTerminado" type="checkbox" [disabled]='userRole=="lider"'>
+                                        <div class="slider"></div>
+                                        {{costo.dtTerminado == true ? 'Terminado' : 'Pendiente'}}
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div style="display:flex;">
+                                <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}" style="width: 192px">
+                                    <label>Codificación</label>
+                                    <input [(ngModel)]="costo.codificacion" type="number" min="0"
+                                        [readonly]='userRole=="lider" || costo.codificacionTerminada'>
+                                </div>
+                                <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}">
+                                    <label>Estado</label>
+                                    <label class="switch">
+                                        <input [(ngModel)]="costo.codificacionTerminada" type="checkbox"
+                                            [disabled]='userRole=="lider"'>
+                                        <div class="slider"></div>
+                                        {{costo.codificacionTerminada == true ? 'Terminado' : 'Pendiente'}}
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div style="display:flex;">
+                                <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}" style="width: 192px">
+                                    <label>Peer review del código</label>
+                                    <input [(ngModel)]="costo.peerReviewDelCodigo" type="number" min="0"
+                                        [readonly]='userRole=="lider" || costo.peerReviewDelCodigoTerminado'>
+                                </div>
+                                <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}">
+                                    <label>Estado</label>
+                                    <label class="switch">
+                                        <input [(ngModel)]="costo.peerReviewDelCodigoTerminado" type="checkbox"
+                                            [disabled]='userRole=="lider"'>
+                                        <div class="slider"></div>
+                                        {{costo.peerReviewDelCodigoTerminado == true ? 'Terminado' : 'Pendiente'}}
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div style="display:flex;">
+                                <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}" style="width: 192px">
+                                    <label>Cambios por peer review del código</label>
+                                    <input [(ngModel)]="costo.cambiosPorPeerReviewDelCodigo" type="number" min="0"
+                                        [readonly]='userRole=="lider" || costo.cambiosPorPeerReviewTerminados'>
+                                </div>
+                                <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}">
+                                    <label>Estado</label>
+                                    <label class="switch">
+                                        <input [(ngModel)]="costo.cambiosPorPeerReviewTerminados" type="checkbox"
+                                            [disabled]='userRole=="lider"'>
+                                        <div class="slider"></div>
+                                        {{costo.cambiosPorPeerReviewTerminados == true ? 'Terminado' : 'Pendiente'}}
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div style="display:flex;">
+                                <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}" style="width: 192px">
+                                    <label>Especificación técnica</label>
+                                    <input [(ngModel)]="costo.especificacionTecnica" type="number" min="0"
+                                        [readonly]='userRole=="lider" || costo.especificacionTecnicaTerminada'>
+                                </div>
+                                <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}">
+                                    <label>Estado</label>
+                                    <label class="switch">
+                                        <input [(ngModel)]="costo.especificacionTecnicaTerminada" type="checkbox"
+                                            [disabled]='userRole=="lider"'>
+                                        <div class="slider"></div>
+                                        {{costo.especificacionTecnicaTerminada == true ? 'Terminado' : 'Pendiente'}}
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div style="display:flex;">
+                                <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}" style="width: 192px">
+                                    <label>Pruebas DEV</label>
+                                    <input [(ngModel)]="costo.pruebasDev" type="number" min="0"
+                                        [readonly]='userRole=="lider" || costo.pruebasDevTerminadas'>
+                                </div>
+                                <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}">
+                                    <label>Estado</label>
+                                    <label class="switch">
+                                        <input [(ngModel)]="costo.pruebasDevTerminadas" type="checkbox"
+                                            [disabled]='userRole=="lider"'>
+                                        <div class="slider"></div>
+                                        {{costo.pruebasDevTerminadas == true ? 'Terminado' : 'Pendiente'}}
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div style="display:flex;">
+                                <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}" style="width: 192px">
+                                    <label>Pruebas QAS</label>
+                                    <input [(ngModel)]="costo.pruebasQas" type="number" min="0"
+                                        [readonly]='userRole=="lider" || costo.pruebasQasTerminadas'>
+                                </div>
+                                <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}">
+                                    <label>Estado</label>
+                                    <label class="switch">
+                                        <input [(ngModel)]="costo.pruebasQasTerminadas" type="checkbox"
+                                            [disabled]='userRole=="lider"'>
+                                        <div class="slider"></div>
+                                        {{costo.pruebasQasTerminadas == true ? 'Terminado' : 'Pendiente'}}
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div style="display:flex;">
+                                <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}" style="width: 192px">
+                                    <label>Cambios por pruebas QAS</label>
+                                    <input [(ngModel)]="costo.cambiosPorPruebasQas" type="number" min="0"
+                                        [readonly]='userRole=="lider" || costo.cambiosPorPruebasQasTerminados'>
+                                </div>
+                                <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}">
+                                    <label>Estado</label>
+                                    <label class="switch">
+                                        <input [(ngModel)]="costo.cambiosPorPruebasQasTerminados" type="checkbox"
+                                            [disabled]='userRole=="lider"'>
+                                        <div class="slider"></div>
+                                        {{costo.cambiosPorPruebasQasTerminados == true ? 'Terminado' : 'Pendiente'}}
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div style="display:flex;">
+                                <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}" style="width: 192px">
+                                    <label>Peer review de especificación técnica</label>
+                                    <input [(ngModel)]="costo.peerReviewDeEspecificacionTecnica" type="number" min="0"
+                                        [readonly]='userRole=="lider" || costo.peerReviewDeEspecificacionTecnicaTerminado'>
+                                </div>
+                                <div [ngClass]="{'iigwo-input' : true, 'error': errores.falso123}">
+                                    <label>Estado</label>
+                                    <label class="switch">
+                                        <input [(ngModel)]="costo.peerReviewDeEspecificacionTecnicaTerminado" type="checkbox"
+                                            [disabled]='userRole=="lider"'>
+                                        <div class="slider"></div>
+                                        {{costo.peerReviewDeEspecificacionTecnicaTerminado ? 'Terminado' : 'Pendiente'}}
+                                    </label>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <hr style="margin:24px 0;">
+
+                
+                <button class='iigwo accent' (click)="creando ? crear() : guardar()"
+                    *ngIf="userRole=='consultor'"><label>{{creando ? 'Crear' : 'Guardar'}}</label></button>
+                <button class='iigwo' (click)='cancelar()'><label>Cancelar</label></button>
+
+            </div>
+        </div>
+    </div>
+
+    <div class='iigwo-loading' *ngIf="cargando">
+        <mat-spinner></mat-spinner>
+    </div>
+
+    <div *ngIf="mostrarMensaje" class='iigwo-dialog-background'>
+        <div class='iigwo-dialog'>
+            <h3>{{tituloMensaje}}</h3>
+            <p>{{textoMensaje}}</p>
+            <button class='iigwo accent' (click)='mostrarMensaje=false;'><label>Aceptar</label></button>
+        </div>
+    </div>
+
+    <div *ngIf="mostrarConfirmacionParaEliminar" class='iigwo-dialog-background'>
+        <div class='iigwo-dialog'>
+            <h3>Eliminar {{requerimiento.descripcion}}</h3>
+            <p>Está a punto de eliminar a {{requerimiento.descripcion}}, esta operación es irreversible</p>
+            <button class='iigwo accent' (click)='eliminar()'><label>Eliminar
+                    {{requerimiento.descripcion}}</label></button>
+            <!--
+		--><button class='iigwo' (click)='mostrarConfirmacionParaEliminar = false'><label>Cancelar</label></button>
+        </div>
+    </div>
+
+    <div *ngIf="mostrarCrearFuncional" class='iigwo-dialog-background'>
+        <div class='iigwo-dialog'>
+            <h3>Crear nuevo funcional</h3>
+            <p>Antes de crear un nuevo funcional revise que no se encuentre creado y deshabilitado.</p>
+
+            <div [ngClass]="{'iigwo-input' : true, 'error': faltaNombreFuncional}">
+                <label>Nombre</label>
+                <input [(ngModel)]="funcional.nombre" type="string">
+            </div>
+            <p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="faltaNombreFuncional">No puede faltar el nombre</p>
+
+            <button class='iigwo accent' (click)='crearFuncional()'><label>Crear</label></button>
+            <!--
+		--><button class='iigwo' (click)='mostrarCrearFuncional = false'><label>Cancelar</label></button>
+        </div>
+    </div>
+
+</div>

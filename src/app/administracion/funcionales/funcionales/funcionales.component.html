@@ -1,0 +1,97 @@
+<app-nav></app-nav>
+<div class='workspace-nav' [ngClass]="{
+    shortened: utilService.workspaceNavMenuShortened
+}">
+    <administrador-nav-component></administrador-nav-component>
+</div>
+<div class='workspace' [ngClass]="{
+    opened: utilService.workspaceNavMenuShortened
+}">
+    <div class='main'>
+
+        <div class='menu'>
+
+            <label class='home'>Funcionales</label>
+
+            <button class='iigwo' routerLink="crear-nuevo">
+                <mat-icon svgIcon="add-box"></mat-icon>
+                <label>Crear</label>
+            </button>
+
+            <button class='iigwo' (click)='refrescar()'>
+                <mat-icon svgIcon="refresh"></mat-icon>
+                <label>Refrescar</label>
+            </button>
+
+            <button class='iigwo' (click)='eliminar()' [disabled]='seleccion.length == 0'>
+                <mat-icon svgIcon="delete"></mat-icon>
+                <label>Eliminar</label>
+            </button>
+
+        </div>
+
+    </div>
+    <div class='content'>
+
+        <table class='big'>
+            <tr>
+                <th class=''><input type="checkbox" [checked]="estanTodosSeleccionados()"
+                        (change)="alternarSeleccion($event)"></th>
+                <th class='accent'>Id</th>
+                <th class='accent'>Nombre</th>
+                <th class='accent'>Habilitado</th>
+            </tr>
+            <tr *ngFor='let e of funcionales | slice:paginacion.begin:paginacion.end'>
+                <td class=''><input type="checkbox" [checked]="estaSeleccionado(e.id)"
+                        (change)="seleccionar($event, e.id)"></td>
+                <td class='accent'><a routerLink="./{{e.id}}">{{e.id}}</a></td>
+                <td class='accent'><a routerLink="./{{e.id}}">{{e.nombre}}</a></td>
+                <td class=''>{{e.habilitado ? 'Si' : 'No'}}</td>
+            </tr>
+            <tr>
+                <td colspan="99" style="text-align: right;line-height: 24px;" class="mini">
+                    Registros por página
+                    <select [(ngModel)]="paginacion.size" (ngModelChange)="paginacion.fix()"
+                        style="margin: 0 8px; font-family: regular; height: 24px;">
+                        <option value="10">10</option>
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                    {{paginacion.begin + 1}}-{{paginacion.end}} de {{paginacion.array.length}}
+                    <button class="iigwo small" style="margin: 0 0 0 8px; padding:0;" (click)="paginacion.back();">
+                        <mat-icon svgIcon="arrow-back"></mat-icon>
+                    </button>
+                    <button class="iigwo small" style="margin: 0 0 0 8px; padding:0;" (click)="paginacion.forward();">
+                        <mat-icon svgIcon="arrow-forward"></mat-icon>
+                    </button>
+                </td>
+            </tr>
+        </table>
+
+
+        <!--
+    	<table class='big'>
+    		<tr>
+				<th class=''><input type="checkbox" [checked]="estanTodosSeleccionados()" (change)="alternarSeleccion($event)"></th>
+				<th class='accent'>Id</th>
+				<th class='accent'>Nombre</th>
+			</tr>
+			<tr *ngFor='let e of funcionales'>
+				<td class=''><input type="checkbox" [checked]="estaSeleccionado(e.id)" (change)="seleccionar($event, e.id)"></td>
+				<td class='accent'><a routerLink="./{{e.id}}">{{e.id}}</a></td>	
+				<td class='accent'><a routerLink="./{{e.id}}">{{e.nombre}}</a></td>	
+			</tr>
+    	</table>
+-->
+
+
+    </div>
+
+    <div class='iigwo-loading' *ngIf="cargando">
+        <mat-spinner></mat-spinner>
+    </div>
+
+
+
+</div>

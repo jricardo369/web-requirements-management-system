@@ -1,0 +1,87 @@
+<button class='iigwo menu-button' (click)='openNavMenu()'>
+    <mat-icon svgIcon="menu"></mat-icon>
+</button>
+
+<img src="{{baseHref}}assets/img/company-logo-label-white.png" style="
+    height: 25px;
+    margin: 14px 0 0 168px;
+    padding-right: 12px;
+    margin-left: auto;
+    padding-left: 74px;
+    ">
+
+<div [class]="searchBarClass">
+    <mat-icon svgIcon="search"></mat-icon>
+    <input [(ngModel)]="searchBarQuery" type="text" (focus)="onSearchBarFocus()" (blur)="onSearchBarBlur()" [placeholder]="searchBarPlaceholder"
+        (ngModelChange)="onSearchBarChange()">
+
+    <div class="searchBarResults" *ngIf="searchSections.length > 0 || searchScreens.length > 0">
+        <div class="iigwo-list-item" *ngFor="let ele of searchSections" (mousedown)="onSearchSectionClick(ele)">
+            <mat-icon [svgIcon]="ele.svgSrc"></mat-icon>
+            <h1>{{ele.label}}</h1>
+        </div>
+        <div class="iigwo-list-item" *ngFor="let ele of searchScreens" (mousedown)="onSearchScreenClick(ele)">
+            <mat-icon [svgIcon]="ele.svgSrc" class='accent'></mat-icon>
+            <h2>{{ele.title}}</h2>
+            <h3>{{ele.subtitle}}</h3>
+        </div>
+    </div>
+</div>
+<div class='appNavMenuSearchLock'></div>
+
+
+<!-- <button id='user-button' class='iigwo' (click)='focusUserDiv()'>
+    <mat-icon svgIcon="account-circle"></mat-icon>
+</button> -->
+<button id='user-button' class='iigwo' (click)='focusUserDiv()'>
+    <div class="img_avatar">
+        <img [src]="foto">
+    </div>
+</button>
+
+
+<div #userDiv class='app-nav-user' tabindex="1">
+    <div class='container'>
+        <!-- <mat-icon svgIcon="person"></mat-icon> -->
+        <div class="img_usuario">
+            <img [src]="foto" style="border-radius: 50%; background-color: rgba(0, 0, 0, 0.03); border: 1px solid rgba(0, 0, 0, 0.03); height: 96px; width: 96px;">
+            <button class="fake-button badge-foto" title="Cambiar/quitar foto" (click)='cambiarQuitarFoto()' (focus)="focusUserDiv()">
+                <mat-icon svgIcon="edit"></mat-icon>
+            </button>
+        </div>
+
+        <div class='app-nav-right'>
+            <label>{{usuario.username}}</label>
+            <label>{{usuario.nombre}}</label>
+            <!-- <a routerLink="/credenciales" style="font-size:13px;" (click)='cambiarConfiguraciones()' (focus)="focusUserDiv()">Tus configuraciones</a> -->
+            <a style="font-size:13px;" (click)='cambiarConfiguraciones()' (focus)="focusUserDiv()">Tus configuraciones</a>
+        </div>
+        <hr>
+        <button class='iigwo' (click)='logout()' (focus)="focusUserDiv()">Cerrar sesión</button>
+    </div>
+</div>
+
+
+<div #menuDiv [class]='appNavMenuClass'>
+    <div class='app-nav-menu-hide' (click)="closeAppNavMenu()">
+    </div>
+    <div class='app-nav-menu-bar'>
+    </div>
+    <div class='app-nav-menu-panel'>
+        <button class='iigwo app-nav-menu-panel-home' (click)='onNavHomeItemClick()' style='background: none;'>
+            <label>Sistema de Requerimientos</label>
+            <img src="assets/img/logo.png">
+        </button>
+        <div class='app-nav-menu-panel-content'>
+            <div class='iigwo-pseudo'>
+                <input #appNavMenuFilterInput placeholder="Filtrar módulos" [(ngModel)]="appNavMenuFilter" (ngModelChange)="filterChange()"
+                    type="text">
+                <mat-icon svgIcon="filter-list"></mat-icon>
+            </div>
+            <button class='iigwo' *ngFor="let e of filteredItemsBusqueda" (click)="onNavItemClick(e)">
+                <label>{{e.label}}</label>
+                <mat-icon [svgIcon]="e.svgSrc"></mat-icon>
+            </button>
+        </div>
+    </div>
+</div>

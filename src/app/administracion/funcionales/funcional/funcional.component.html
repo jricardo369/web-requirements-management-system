@@ -1,0 +1,68 @@
+<app-nav></app-nav>
+<div class='workspace-nav' [ngClass]="{
+    shortened: utilService.workspaceNavMenuShortened
+}">
+    <administrador-nav-component></administrador-nav-component>
+</div>
+<div class='workspace' [ngClass]="{
+    opened: utilService.workspaceNavMenuShortened
+}">
+    <div class='main'>
+    
+		<div class='menu'>
+		
+			<button class='iigwo' routerLink=".." style="background: none;margin-right: 24px;margin-left: -12px;">
+                <mat-icon svgIcon = "arrow-back"></mat-icon>
+            </button>
+			
+			<label class='home'>{{ creando ? 'Crear Funcional' : funcional.nombre}}</label>
+
+			<button class='iigwo' (click)='refrescar()' *ngIf="!creando">
+				<mat-icon svgIcon = "refresh"></mat-icon>
+				<label>Refrescar</label>
+			</button>
+
+			<button class='iigwo' (click)='eliminar()' *ngIf="!creando">
+				<mat-icon svgIcon = "delete"></mat-icon>
+				<label>Eliminar</label>
+			</button>
+			
+		</div>
+		
+    </div>
+    <div class='content'>
+	
+		<div [ngClass]="{'iigwo-input' : true, 'error': errores.id}" *ngIf="creando == false">
+			<label>Id</label>
+			<input [(ngModel)]="funcional.id" type="number" [attr.readonly]="creando ? null : false">
+		</div>
+		<p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.id">{{errores.id}}</p>
+	
+		<div [ngClass]="{'iigwo-input' : true, 'error': errores.nombre}">
+			<label>Nombre</label>
+			<input [(ngModel)]="funcional.nombre" type="string">
+		</div>
+        <p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.nombre">{{errores.nombre}}</p>
+        
+        <div [ngClass]="{'iigwo-input' : true, 'error': errores.habilitado}">
+            <label>Habilitado</label>
+            <label class="switch" style="width: fit-content;">
+                <input [(ngModel)]="funcional.habilitado" type="checkbox">
+                <div class="slider"></div>
+                {{funcional.habilitado == true ? 'Habiliitado' : 'No habilitado'}}
+            </label>
+		</div>
+		<p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.habilitado">{{errores.habilitado}}</p>
+
+		<hr style="margin:24px 0;">
+		
+		<button class='iigwo accent' (click)='creando ? crear() : guardar()'><label>{{creando ? 'Crear' : 'Guardar'}}</label></button>		
+		<button class='iigwo' (click)='cancelar()'><label>Cancelar</label></button>
+		
+    </div>
+    
+    <div class='iigwo-loading' *ngIf="cargando">
+        <mat-icon svgIcon = "oval"></mat-icon>
+    </div>
+    
+</div>

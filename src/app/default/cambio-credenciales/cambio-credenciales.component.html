@@ -1,0 +1,117 @@
+<app-nav></app-nav>
+<div class="workspace" style="left: 0;">
+    <div class='menu'>
+        <label class='home'>Credenciales de {{usuario.nombre}}</label>
+    </div>
+    <div class='content'>
+
+        <h4 style="margin: 0 0 6px 0">Contraseña</h4>
+        <p style="margin: 0 0 12px 0">Una buena contraseña debe ser dificil de adivinar y facil de recordar; pero tambien debe ser joven, acostumbrate
+            a cambiar tu contraseña periodicamente</p>
+        <button class="iigwo" (click)="cambiandoContrasena=true" *ngIf="cambiandoContrasena==false">
+            <label>Cambiar contraseña</label>
+        </button>
+        <div *ngIf="cambiandoContrasena==true">
+            <div class="iigwo-input">
+                <label>Contraseña (actual)</label>
+                <input [(ngModel)]="password0" type="password">
+            </div>
+            <div class="iigwo-input">
+                <label>Nueva contraseña</label>
+                <input [(ngModel)]="password1" type="password">
+            </div>
+            <div class="iigwo-input">
+                <label>Nueva contraseña (repetir)</label>
+                <input [(ngModel)]="password2" type="password">
+            </div>
+            <p style="margin-top: -6px; margin-bottom: 18px; font-size: 11px;">Deben coincidir ambas contraseñas</p>
+            <button class="iigwo accent" (click)="cambiarPassword()">
+                <label>Cambiar contraseña</label>
+            </button>
+            <button class="iigwo" (click)="cambiandoContrasena=false">
+                <label>Cancelar</label>
+            </button>
+        </div>
+
+        <hr style="max-width:396px;margin-top:12px;">
+
+        <h4 style="margin: 0 0 6px 0">Correo electrónico</h4>
+        <p style="margin: 0 0 12px 0">Si prefieres recibir tus notificaciones a una dirección distinta a <b>{{usuario.email}}</b>, cambia tu dirección
+            de correo electrónico</p>
+        <button class="iigwo" (click)="cambiandoCorreo=true" *ngIf="cambiandoCorreo==false">
+            <label>Cambiar correo electrónico</label>
+        </button>
+        <div *ngIf="cambiandoCorreo==true">
+            <div class="iigwo-input">
+                <label>Contraseña</label>
+                <input [(ngModel)]="password0" type="password">
+            </div>
+            <div class="iigwo-input">
+                <label>Nueva dirección de correo electrónico</label>
+                <input [(ngModel)]="email1" type="email">
+            </div>
+            <div class="iigwo-input">
+                <label>Nueva dirección de correo electrónico (repetir)</label>
+                <input [(ngModel)]="email2" type="email">
+            </div>
+            <p style="margin-top: -6px; margin-bottom: 18px; font-size: 11px;">Deben coincidir ambas direcciones</p>
+            <button class="iigwo accent" (click)="cambiarCorreo()">
+                <label>Cambiar correo electrónico</label>
+            </button>
+            <button class="iigwo" (click)="cambiandoCorreo=false">
+                <label>Cancelar</label>
+            </button>
+        </div>
+
+        <!-- <hr style="max-width:396px;margin-top:12px;">
+
+        <h4 style="margin: 0 0 6px 0">Foto</h4>
+        <p style="margin: 0 0 12px 0">Cambia o quitar foto de perfil</p>
+        <button class="iigwo" (click)="cambiandoFoto=true" *ngIf="cambiandoFoto==false"><mat-icon svgIcon="edit"></mat-icon>
+            <label>Cambiar/quitar foto</label>
+        </button>
+        <div *ngIf="cambiandoFoto==true">
+            <div class="iigwo-input">
+                <label>Cambiar/quitar foto</label>
+                <label class="switch" style="width: fit-content;">
+                    <input [(ngModel)]="quitandoFoto" type="checkbox">
+                    <div class="slider"></div>
+                    {{quitandoFoto == true ? 'Quitar foto' : 'Cambiar foto'}}
+                </label>
+            </div>
+            <div class="iigwo-input" *ngIf="quitandoFoto==false">
+                <div style="margin-bottom: 18px;">
+                    <label>Cambiar foto</label>
+
+                    <label for='fileId'
+                        [class]='file==null?"fake-button accent":"fake-button"'
+                        tabindex="0">
+                        <span *ngIf="file==null">Seleccionar Archivo</span>
+                        <span *ngIf="file!=null">Archivo Seleccionado</span>                    
+                    </label>
+
+                    <label style="display: inline-block; line-height: 32px; font-size: 13px; color:rgba(0,0,0,0.5);"
+                        *ngIf="file==null">No hay archivo seleccionado</label>
+                    <label style="display: inline-block; line-height: 32px; font-size: 13px;"
+                        *ngIf="file!=null">{{file.name}}</label>
+                    <input id='fileId' type="file" #fileInput (change)="onFileSelected(fileInput.files)"
+                        accept="image/*" style='display:none;'>
+                </div>
+                <button class="iigwo accent" (click)="cambiarFoto()">Cambiar foto</button>
+                <button class="iigwo" (click)="cambiandoFoto=false; quitandoFoto=false; file=null">Cancelar</button>
+            </div>
+            <div class="iigwo-input" *ngIf="quitandoFoto==true">
+                <label>Quitar foto</label>
+                <button class="iigwo accent" (click)="quitarFoto()">Quitar foto</button>
+                <button class="iigwo" (click)="cambiandoFoto=false; quitandoFoto=false; file=null">Cancelar</button>
+            </div>
+        </div> -->
+
+    </div>
+
+    <!-- CARGANDO -->
+    <div class='iigwo-loading' *ngIf="cargando">
+        <mat-spinner></mat-spinner>
+    </div>
+
+</div>

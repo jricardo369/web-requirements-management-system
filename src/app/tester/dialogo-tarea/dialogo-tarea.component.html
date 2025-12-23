@@ -1,0 +1,197 @@
+<h2 mat-dialog-title>{{titulo}}</h2>
+
+<mat-dialog-content>
+    <div class="tarea" style="width: 500px;min-height: 320px; margin-right: -12px;">
+        <div style="display:flex;">
+            <div [ngClass]="{'iigwo-input' : true, 'error': errores.idTarea}" *ngIf="creando==false">
+                <label>Id de Tarea</label>
+                <input [ngModel]="tarea.idTarea" type="string" readonly>
+            </div>
+
+            <div [ngClass]="{'iigwo-input' : true, 'error': errores.requerimiento}">
+                <label>Id de Requerimiento</label>
+                <input [ngModel]="idRequerimiento" type="string" readonly>
+            </div>
+            <p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.requerimiento">{{errores.requerimiento}}</p>
+        </div>
+        <div style="display:flex;">
+            <div [ngClass]="{'iigwo-input' : true, 'error': errores.tipoTarea}">
+                <label class="required">Tipo</label>
+                <mat-select 
+                    [(value)]="tarea.tipoTarea" [disabled]="!creando || userRole == 'tester'"
+                    class="tarea_select_design">
+                    <mat-option *ngFor="let t of tipos" [value]="t" style="height: 32px;">{{t.descripcion}}</mat-option>
+                </mat-select>
+            </div>
+            <p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.tipoTarea">{{errores.tipoTarea}}</p>
+
+            <div [ngClass]="{'iigwo-input' : true, 'error': errores.prioridad}">
+                <label class="required">Prioridad</label>
+                <span style="margin: 3px;">
+                    <mat-icon [svgIcon]="prioridadTarea.id == 1 || prioridadTarea.id == 2 ? 'arrow-up' : 'arrow-down'" style="margin-right: 8px; height: 18px; margin-top: 3px;" [ngStyle]="{'color': prioridadTarea.id == 1 ? 'red' :  prioridadTarea.id == 2 ? 'orange' :  prioridadTarea.id == 3 ? 'green' : 'yellowgreen'}"></mat-icon>
+                </span>
+                <mat-select 
+                    [(ngModel)]="prioridadTarea" [disabled]="!creando"
+                    class="tarea_select_design" style="padding-left: 28px; margin-top: -25px;">
+                    <mat-option *ngFor="let p of prioridades" [value]="p" style="height: 32px;">
+                        <mat-icon [svgIcon]="p.id == 1 || p.id == 2 ? 'arrow-up' : 'arrow-down'" 
+                            style="margin-right: 8px; height: 18px;" 
+                            [ngStyle]="{'color': p.id == 1 ? 'red' :  p.id == 2 ? 'orange' :  p.id == 3 ? 'green' : 'yellowgreen'}">
+                        </mat-icon>{{p.descripcion}}
+                    </mat-option>
+                </mat-select>
+            </div>
+            <p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.prioridad">{{errores.prioridad}}</p>
+
+            <div [ngClass]="{'iigwo-input' : true, 'error': errores.estatusTarea}">
+                <label class="required">Estatus</label>
+                <mat-select 
+                    [(value)]="tarea.estatusTarea"
+                    class="tarea_select_design" [disabled]="creando">
+                    <mat-option *ngFor="let t of estatuses" [value]="t" style="height: 32px;">{{t.descripcion}}</mat-option>
+                </mat-select>
+            </div>
+            <p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.estatusTarea">{{errores.estatusTarea}}</p>
+        </div>
+
+        <div [ngClass]="{'iigwo-input' : true, 'error': errores.titulo}" style="margin-top: -20px;">
+            <label class="required">Titulo</label>
+            <input [(ngModel)]="tarea.titulo" type="string">
+        </div>
+        <p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.titulo">{{errores.titulo}}</p>
+
+
+        <div [ngClass]="{'iigwo-input' : true, 'error': errores.descripcion}">
+            <label class="required">Descripción</label>
+            <textarea [(ngModel)]="tarea.descripcion" type="string"></textarea>
+            <p style="margin-bottom: 12px; font-size: 11px; max-width: 500px; color: rgba(0, 0, 0, 0.5);">
+                En caso de ser una incidencia mencionar: descripción, pasos a seguir, resultado actual, resultado esperado, info adicional.
+            </p>
+        </div>
+        <p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.descripcion">{{errores.descripcion}}</p>
+
+        <div [ngClass]="{'iigwo-input' : true, 'error': errores.responsables}">
+            <label class="required">Responsables</label>
+            <!-- <input [(ngModel)]="tarea.responsable" type="string"> -->
+            <!-- <p style="margin-bottom: 8px; font-size: 11px;">Presiona el botón de abajo para agregar los responsables</p> -->
+            
+
+            <div style="display: inline-flex;">
+                <div class="dropdown dropdown-active">
+                    <button class="iigwo" (click)="mostrarResponsable = !mostrarResponsable" style="margin-bottom: 0;" 
+                        [class]='tarea.responsables.length == 0 && !mostrarResponsable?"accent":""'>{{!mostrarResponsable ? 'Agregar responsable' : 'Finalizar'}}</button>
+                    <div class="dropdown-content" [ngStyle]="{'display': mostrarResponsable? 'block' : 'none'}">
+                        <a *ngFor="let c of consultores" (click)="agregarConsultor(c.id)" [ngClass]="{'a_selected': verificarConsultorIncluido(c.id)}">{{c.nombre}}</a>
+                    </div>
+                </div>
+                <div *ngFor="let e of tarea.responsables" class="img_avatar" style="width: fit-content; height: auto; display: inline-block; margin: 3px 0;">
+                    <div class="eliminar_usuario">
+                        <img [src]="mostrarFotoResponsable(e)" style="border-radius: 50%; height: 24px !important; display: inline-block !important; background-color: white !important;" [title]="mostrarResponsables(e)">
+                        <mat-icon svgIcon="delete" (click)="removerConsultor(e)" class="eliminar_usuario_icon"></mat-icon>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.responsables">{{errores.responsables}}</p>
+
+        <div class="iigwo-input">
+            <label>Adjuntar archivos</label>
+
+            <label for='fileId'
+                [class]='file.length == 0 && adjuntosTarea.length == 0?"fake-button accent":"fake-button"'
+                tabindex="0">
+                <span *ngIf="file.length == 0">Seleccionar Archivos</span>
+                <span *ngIf="file.length > 0">Archivos Seleccionados</span>                    
+            </label>
+
+            <label style="display: inline-block; line-height: 32px; font-size: 13px; color:rgba(0,0,0,0.5);"
+                *ngIf="file==null">No hay archivos seleccionados</label>
+            <div *ngFor="let f of file" style="display: inline-block;">
+                <span class="badge-file-icon"><mat-icon svgIcon="file-upload"></mat-icon></span>
+                <span class="badge-file" style="padding-right: 21px;">{{f.name}}</span>
+                <span style="margin-left: -18px;">
+                    <div class="dropdown dropdown-hover" style="float:right;">
+                        <button class="iigwo adjuntos-options">
+                            <mat-icon style="margin-top: 1px;" svgIcon="more-vert"></mat-icon>
+                        </button>
+                        <div class="dropdown-content" style="right: 6px; min-width: 0;">
+                            <a (click)="verArchivo(f)">Ver</a>
+                            <a (click)="eliminarArchivo(f)">Eliminar</a>
+                        </div>
+                    </div>
+                </span>
+            </div>
+            <div *ngFor="let a of adjuntosTarea" style="display: inline-block;">
+                <span class="badge-file-icon"><mat-icon svgIcon="attach_file"></mat-icon></span>
+                <span class="badge-file" style="padding-right: 21px;">{{a.ruta.split('/')[5]}}</span>
+                <span style="margin-left: -18px;">
+                    <div class="dropdown dropdown-hover" style="float:right;">
+                        <button class="iigwo adjuntos-options">
+                            <mat-icon style="margin-top: 1px;" svgIcon="more-vert"></mat-icon>
+                        </button>
+                        <div class="dropdown-content" style="right: 6px; min-width: 0;">
+                            <a (click)="verAdjunto(a.ruta)">Ver</a>
+                            <a (click)="eliminarAdjunto(a.id)">Eliminar</a>
+                        </div>
+                    </div>
+                </span>
+            </div>
+            <input id='fileId' type="file" #fileInput (change)="onFileSelected(fileInput.files)"
+                accept="image/*" style='display:none;' multiple>
+        </div>
+
+        <div *ngIf="!creando">
+            <hr>
+            <div [ngClass]="{'iigwo-input' : true, 'error': errores.descripcion}">
+                <label>Comentarios</label>
+                <textarea [(ngModel)]="comentarioTarea.comentario" type="string" placeholder="Escribe aquí tu mensaje"></textarea>
+            </div>
+            <p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.descripcion">{{errores.descripcion}}</p>
+            <button *ngIf="!editandoComentario" class="iigwo accent" style="margin-left:auto; float: right;" (click)='crearComentario()'>Enviar</button>
+            <button *ngIf="editandoComentario" class="iigwo accent" style="margin-left:auto; float: right;" (click)='editarComentario()'>Editar comentario</button>
+            <button *ngIf="editandoComentario" class="iigwo" style="margin-left:auto; float: right;" (click)='cancelarEditarComentario()'>Cancelar</button>
+            <div style="margin-bottom: 12px; margin-right: 12px; margin-top: 56px;">
+                <div *ngFor="let c of comentarios">
+                    <div style="display:flex;">
+                        <div class="img_avatar" style="margin-left: 7px;">
+                            <img [src]="mostrarFotoCreador(c.creador)" style="border-radius: 50%; height: 24px !important;">
+                        </div>
+                        <p style="max-width: 500px; padding: 4px 0 3px 4px; width: 100%; font-size: 13px;margin-right: 0;">
+                            <strong>{{mostrarCreador(c.creador)}}</strong>
+                            <span style="float: right;">
+                                <div class="dropdown dropdown-hover" style="float:right;">
+                                    <button class="iigwo button-options">
+                                        <mat-icon svgIcon="more-vert"></mat-icon>
+                                    </button>
+                                    <div class="dropdown-content" style="right: 0; min-width: 0;">
+                                        <a (click)="seleccionarComentario(c)">Editar comentario</a>
+                                        <a (click)="eliminarComentario(c.id)">Eliminar comentario</a>
+                                    </div>
+                                </div>
+                            </span>
+                            <span style="float: right; font-size: 12px; padding-top: 3px; color: rgba(0, 0, 0, 0.5);">{{formatoFechaComentario(c.fechaCreacion)}}</span>
+                        </p>
+                        
+                    </div>
+                    <p style="max-width: 500px; margin-top: -13px; margin-left: 39px; font-size: 13px;">{{c.comentario}}</p>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+</mat-dialog-content>
+
+<mat-dialog-actions>
+
+    <button *ngIf="!creando" class="iigwo" (click)='eliminarTarea()'>Eliminar {{userRole == "tester" ? "incidencia" : "tarea"}}</button>
+    <button class="iigwo" style="margin-left:auto;" (click)='cerrar()'>Cancelar</button>
+    <button *ngIf="creando" class="iigwo accent" style="margin-right:0;" (click)='crearTarea()' [disabled]="!validarCamposRequeridos()">Crear {{userRole == "tester" ? "incidencia" : "tarea"}}</button>
+    <button *ngIf="!creando" class="iigwo accent" style="margin-right:0;" (click)='editarTarea()'>Guardar cambios</button>
+
+</mat-dialog-actions>
+
+<!-- CARGANDO-->
+<div class='iigwo-loading' *ngIf="loading">
+    <mat-spinner></mat-spinner>
+</div>

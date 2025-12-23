@@ -1,0 +1,51 @@
+<app-nav></app-nav>
+<div class='workspace-nav' [ngClass]="{
+    shortened: utilService.workspaceNavMenuShortened
+}">
+    <administrador-nav-component></administrador-nav-component>
+</div>
+<div class='workspace' [ngClass]="{
+    opened: utilService.workspaceNavMenuShortened
+}">
+    <div class='main'>
+    
+		<div class='menu'>
+		
+			<button class='iigwo' routerLink=".." style="background: none;margin-right: 24px;margin-left: -12px;">
+                <mat-icon svgIcon = "arrow-back"></mat-icon>
+            </button>
+			
+			<label class='home'>{{ creando ? 'Crear Permiso' : permiso.descripcion}}</label>
+
+			<button class='iigwo' (click)='refrescar()' *ngIf="!creando">
+				<mat-icon svgIcon = "refresh"></mat-icon>
+				<label>Refrescar</label>
+			</button>
+			
+		</div>
+		
+    </div>
+    <div class='content'>
+	
+		<div [ngClass]="{'iigwo-input' : true}">
+			<label>Id</label>
+			<input [(ngModel)]="permiso.id" type="number" [attr.readonly]="true">
+		</div>
+	
+		<div [ngClass]="{'iigwo-input' : true}">
+			<label>Descripción</label>
+			<input [(ngModel)]="permiso.descripcion" type="string" [attr.readonly]="true">
+		</div>
+
+		<hr style="margin:24px 0;">
+		
+		<!--<button class='iigwo accent' (click)='creando ? crear() : guardar()'><label>{{creando ? 'Crear' : 'Guardar'}}</label></button>-->
+		<button class='iigwo' (click)='cancelar()'><label>Cancelar</label></button>
+		
+    </div>
+    
+    <div class='iigwo-loading' *ngIf="cargando">
+        <mat-icon svgIcon = "oval"></mat-icon>
+    </div>
+    
+</div>

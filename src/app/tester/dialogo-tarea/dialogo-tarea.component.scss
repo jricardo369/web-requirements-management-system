@@ -1,0 +1,83 @@
+:host {
+    position: relative;
+    display: block;
+}
+
+h2 {
+    margin-bottom: 4px;
+    font-family: regular;
+    font-size: 16px;
+}
+
+p {
+    color: rgba(0,0,0,0.75);
+    font-size: 14px;
+}
+
+.dialog-actions {
+    padding-top: 4px;
+    display: flex;
+}
+
+.dialog-actions button {
+    margin-bottom: 0;
+    margin-top: 8px;
+}
+
+.dialog-actions button:first-of-type { margin-left: auto; }
+.dialog-actions button:last-of-type { margin-right: 0; }
+
+.tarea {
+    min-width: 500px !important;
+    min-height: 320px !important;
+}
+
+.tarea input {
+    max-width: 500px !important;
+}
+
+.tarea textarea {
+    max-width: 500px !important;
+    min-height: 48px;
+    line-height: 1.8;
+}
+
+.tarea mat-select {
+    width: 155px;
+}
+
+.tarea_select_design {
+    color: #000;
+    padding: 4px 6px 2px 6px;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    font-size: 13px;
+    border-radius: 1px;
+    width: 100%;
+    max-width: 320px;
+    font-family: regular;
+    box-sizing: border-box;
+    height: 24px;
+    vertical-align: top;
+}
+
+.badge-comment-icon {
+    border-radius: 50% !important;
+    width: 25px !important;
+    height: 25px !important;
+    background-color: rgba(0, 0, 0, 0.05) !important;
+    border: 1px solid rgba(0, 0, 0, 0.5) !important;
+    position: absolute !important;
+    padding: 0 !important;
+}
+
+.badge-comment-icon mat-icon {
+    width: 18px !important;
+    height: 18px !important;
+    margin-top: 2px !important;
+    margin-left: 2px !important;
+}
+
+.badge-comment-icon svg {
+    width: 18px !important;
+    height: 18px !important;
+}

@@ -1,0 +1,49 @@
+<h2 mat-dialog-title>Foto de perfil</h2>
+
+<mat-dialog-content style="width: 350px;">
+
+    <div class="img_usuario" style="margin: auto; padding: 15px 20px 20px 20px; height: 122px; width: 122px;">
+        <img [src]="foto" style="border-radius: 50%; background-color: rgba(0, 0, 0, 0.03); border: 1px solid rgba(0, 0, 0, 0.03); max-height: 120px; max-width: 120px; height: 120px; width: 120px;">
+    </div>
+
+    <p style="margin: 0 0 12px 0">Cambia o quitar foto de perfil</p>
+    <div>
+        <div class="iigwo-input">
+            <label>Cambiar/quitar foto</label>
+            <label class="switch" style="width: fit-content;">
+                <input [(ngModel)]="quitandoFoto" type="checkbox" (change)="mostrarFoto()">
+                <div class="slider"></div>
+                {{quitandoFoto == true ? 'Quitar foto' : 'Cambiar foto'}}
+            </label>
+        </div>
+        <div class="iigwo-input" *ngIf="quitandoFoto==false">
+            <div style="margin-bottom: 18px;">
+                <label>Cambiar foto</label>
+
+                <label for='fileId'
+                    [class]='file==null?"fake-button accent":"fake-button"'
+                    tabindex="0">
+                    <span *ngIf="file==null">Seleccionar Archivo</span>
+                    <span *ngIf="file!=null">Archivo Seleccionado</span>                    
+                </label>
+
+                <label style="display: inline-block; line-height: 32px; font-size: 13px; color:rgba(0,0,0,0.5);"
+                    *ngIf="file==null">No hay archivo seleccionado</label>
+                <label style="display: inline-block; line-height: 32px; font-size: 13px;"
+                    *ngIf="file!=null">{{file.name}}</label>
+                <input id='fileId' type="file" #fileInput (change)="onFileSelected(fileInput.files)"
+                    accept="image/*" style='display:none;'>
+            </div>
+        </div>
+    </div>
+
+
+</mat-dialog-content>
+
+<mat-dialog-actions class='dialog-actions'>
+    <button *ngIf="quitandoFoto==false" [mat-dialog-close]="cerrar" (click)="cerrar = true" class="iigwo">Cancelar</button>
+    <button *ngIf="quitandoFoto==false" [mat-dialog-close]="cerrar"(click)="cambiarFoto()" [disabled]="file==null" class="iigwo accent">Cambiar foto</button>
+
+    <button *ngIf="quitandoFoto==true" [mat-dialog-close]="cerrar" (click)="cerrar = true" class="iigwo">Cancelar</button>
+    <button *ngIf="quitandoFoto==true" [mat-dialog-close]="cerrar" (click)="quitarFoto()" class="iigwo accent">Quitar foto</button>
+</mat-dialog-actions>

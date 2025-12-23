@@ -1,0 +1,55 @@
+<app-nav [style.display]="valid ? '' : 'none'"></app-nav>
+
+<p *ngIf="!valid" style="margin: auto;width: auto;max-width: 100%;text-align: center;padding: 1em;">Validando sesión</p>
+
+<div class="feed" *ngIf='false'>
+
+    <div class="columns">
+
+        <mat-card class="post">
+            <button mat-fab>
+                <mat-icon svgIcon='send' style="margin: -1px -5px 0 0;"></mat-icon>
+            </button>
+            <mat-card-content>
+                <textarea matInput class="mat-form-field new-post-textarea" placeholder="Escribe algo"
+                    cdkTextareaAutosize></textarea>
+                <hr style="margin-bottom:-16px">
+            </mat-card-content>
+            <mat-card-actions>
+                <button mat-icon-button>
+                    <mat-icon svgIcon='photo'></mat-icon>
+                </button>
+                <button mat-icon-button>
+                    <mat-icon svgIcon='attach_file'></mat-icon>
+                </button>
+            </mat-card-actions>
+        </mat-card>
+
+        <mat-card class="post" *ngFor='let post of posts'>
+            <mat-card-header>
+                <div mat-card-avatar class="img-avatar">
+                    <img src="http://lorempixel.com/{{post.a}}/{{post.b}}">
+                </div>
+                <mat-card-title>Shiba Inu</mat-card-title>
+                <mat-card-subtitle>Dog Breed</mat-card-subtitle>
+            </mat-card-header>
+            <img mat-card-image class='post-image' src="http://lorempixel.com/{{post.a}}/{{post.b}}" alt="Photo of a Shiba Inu">
+            <mat-card-content>
+                <p>
+                    The Shiba Inu is the smallest of the six original and distinct spitz breeds of dog from Japan.
+                    A small, agile dog that copes very well with mountainous terrain, the Shiba Inu was originally
+                    bred for hunting.
+                </p>
+            </mat-card-content>
+            <mat-card-actions>
+                <button mat-button>LIKE</button>
+                <button mat-button>SHARE</button>
+            </mat-card-actions>
+        </mat-card>
+
+    </div>
+
+</div>
+
+
+<app-resource-sharing-pool></app-resource-sharing-pool>

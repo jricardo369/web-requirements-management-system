@@ -1,0 +1,19 @@
+<button class="iigwo small" (click)="agregarRecurso()">Agregar recurso</button>
+<table>
+    <tr>
+        <th>Usuario</th>
+        <th>Dueño</th>
+        <th>Estatus</th>
+        <th>Lo está ocupando</th>
+        <td>Acciones</td>
+    </tr>
+    <tr *ngFor="let e of array">
+        <td>{{e.resource}}</td>
+        <td>{{e.owner}}</td>
+        <td>{{e.status}}</td>
+        <td>{{e.holder}}</td>
+        <td (click)="reclamar(e)" *ngIf="!e.holder"><button class="iigwo small" style="margin: 0%;">Reclamar</button></td>
+        <td (click)="liberar(e)" *ngIf="e.holder == usuario.username"><button class='iigwo small accent' style="margin: 0%;">Liberar</button></td>
+        <!--<td *ngIf="e.holder != usuario.username">...</td>-->
+    </tr>
+</table>

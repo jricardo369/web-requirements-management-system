@@ -1,0 +1,222 @@
+<app-nav></app-nav>
+<div class='workspace-nav' [ngClass]="{
+    shortened: utilService.workspaceNavMenuShortened
+}">
+    <lider-nav-component *ngIf='userRole=="lider"'></lider-nav-component>
+	<consultor-nav-component *ngIf='userRole=="consultor"'></consultor-nav-component>
+	<tester-nav-component *ngIf='userRole=="tester"'></tester-nav-component>
+</div>
+<div class='workspace' [ngClass]="{
+    opened: utilService.workspaceNavMenuShortened
+}">
+    <div class='main'>
+    
+		<div class='menu'>
+		
+			<label class='home'>Requerimientos</label>
+			
+			<button class='iigwo' routerLink="crear-nuevo" *ngIf='userRole=="lider"'>
+                <mat-icon svgIcon="add-box"></mat-icon>
+				<label>Crear</label>
+			</button>
+
+			<button class='iigwo' (click)='refrescar()' >
+				<mat-icon svgIcon="refresh"></mat-icon>
+				<label>Refrescar</label>
+			</button>
+
+			<button class='iigwo' (click)='eliminar()' [disabled]='seleccion.length == 0' *ngIf='userRole=="lider"'>
+				<mat-icon svgIcon="delete"></mat-icon>
+				<label>Eliminar</label>
+			</button>
+
+			<button class='iigwo' (click)='exportarRequerimientos()' [disabled]='requerimientos.length == 0'>
+				<mat-icon svgIcon="file-download"></mat-icon>
+				<label>Exportar Requerimientos</label>
+			</button>
+			
+		</div>
+		
+    </div>
+    <div class='content'>
+		
+		<!-- FILTRO -->
+
+		<div style="margin-bottom: 20px;">
+
+			<div *ngIf='userRole=="lider"'>
+				<!-- <div class="iigwo-input">
+					<label>Año de inicio de los requerimientos</label>
+					<mat-select 
+						[(value)]="selected"
+						[ngModel]="selected" 
+						(ngModelChange)="$event;selectYear()" 
+						placeholder="AAAA" 
+						multiple
+						class="mat_select_design">
+						<mat-option *ngFor="let a of anios" [value]="a">{{a}} </mat-option>
+					</mat-select>
+				</div> -->
+				<div style="display: inline-flex;" class="filtroFecha">
+                    <div class="iigwo-input">
+                        <label>Fecha inicio </label>
+                        <input type="date" [(ngModel)]="fechaI" (change)="obtenerSolicitudes()">
+                    </div>
+                    <div class="iigwo-input">
+                        <label>Fecha fin </label>
+                        <input type="date" [(ngModel)]="fechaF" (change)="obtenerSolicitudes()">
+                    </div>
+                </div>
+				<p style="margin-top: -6px; margin-bottom: 18px; font-size: 12px;">
+					Los requerimientos se consultan en base al rango especificado de inicio, elija las fechas 
+					que desea consultar y presione en <strong>Refrescar</strong> para actualizar la consulta.
+				</p>
+			</div>
+
+			<h5 *ngIf="requerimientosService.filters.length < 1" style="margin: 0 0 3px 0;">Búsqueda</h5>
+			<h5 *ngIf="requerimientosService.filters.length > 0" style="margin: 0 0 12px 0;">Búsqueda</h5>
+
+			<div *ngFor="let f of requerimientosService.filters">
+
+				<div class="iigwo-input inline">
+					<select [(ngModel)]="f.campo">
+						<option value="id">Interno</option>
+						<option value="idRequerimiento">Id del requerimiento</option>
+						<option value="idProyecto">Id del Proyecto/Ticket</option>
+						<option value="descripcion">Descripción</option>
+						<option value="consultor.nombre">Consultor</option>
+						<option value="ricefw.descripcion">RICEFW</option>
+						<option value="proyecto.nombre">Proyecto</option>
+						<option value="estatus.descripcion">Estatus</option>
+						<option value="estatusLider.descripcion">Estatus lider</option>
+						<option value="fechaInicio">Fecha inicio</option>
+						<option value="fechaFin">Fecha fin</option>
+						<option value="estimadoEnHoras" *ngIf='userRole=="lider"'>Estimado en horas</option>
+						<option value="costoPorHora" *ngIf='userRole=="lider"'>Costo por hora</option>
+					</select>
+				</div>
+
+				<div class="iigwo-input inline">
+					<select [(ngModel)]="f.operador">
+						<option value="==">Igual a</option>
+						<option value=">">Mayor que</option>
+						<option value=">=">Mayor o Igual que</option>
+						<option value="<">Menor que</option>
+						<option value="<=">Menor o Igual que</option>
+						<option value="!=">Diferente a</option>
+						<option value="startsWith">Comienza con</option>
+						<option value="endsWith">Termina con</option>
+						<option value="includes">Contiene</option>
+					</select>
+				</div>
+
+				<div class="iigwo-input inline">
+					<input placeholder="Texto / Número" [(ngModel)]="f.valor">
+				</div>
+
+				<button class="iigwo small" style="padding:0" (click)="agregarFiltro()">
+					<mat-icon svgIcon="add"></mat-icon>
+				</button>
+
+				<button class="iigwo small" style="padding:0" (click)="eliminarFiltro(f)">
+					<mat-icon svgIcon="remove"></mat-icon>
+				</button>
+
+				<br>
+
+			</div>
+
+			<button *ngIf='requerimientosService.filters.length > 0' class="accent iigwo small" (click)="aplicarFiltros()">Aplicar filtros</button>
+			<button *ngIf='requerimientosService.filters.length > 0' class="iigwo small" (click)="limpiarFiltros()">Limpiar filtros</button>
+			<p *ngIf='requerimientosService.filters.length == 0' style="font-size:11px;">
+				Agrega uno o más filtros para facilitar la búsqueda de requerimientos
+			</p>
+			<button *ngIf='requerimientosService.filters.length == 0' class="iigwo small" (click)="agregarFiltro()">Agregar filtro</button>
+
+		</div>
+
+		<div style="
+		position: absolute;
+		right: 2px;
+		margin-top: -18px;
+		padding-right: 15px;
+		display: inline-flex;">
+			<p class='accent' style="font-size:11px; color:#009688;">Total de requerimientos: {{totalRequerimientos}} reqs.</p>
+			<p class='accent' style="font-size:11px; color:#009688;" *ngIf='userRole!="tester"'>Total de horas: {{totalHoras}} hrs.</p>
+		</div>
+
+		<!-- FILTRO END -->
+    	<table class='big' style='width:100%; border-top: 1px solid rgba(0, 0, 0, 0.1);'>
+    		<tr>
+				<th class='' *ngIf='userRole=="lider"'><input type="checkbox" [checked]="estanTodosSeleccionados()" (change)="alternarSeleccion($event)"></th>
+				<!--<th class='accent'>Interno</th>-->
+				<th class='accent'>Id del Requerimiento</th>
+				<th class='accent'>Id del Proyecto/Ticket</th>
+				<th class='accent' *ngIf='userRole!="tester"'>Descripción</th>
+				<th class='accent'>RICEFW</th>
+				<th class='accent'>Proyecto</th>
+				<th class='accent'>Estatus</th>
+				<th class='accent' *ngIf='userRole!="tester"'>Estatus lider</th>
+				<th class='accent'>Fecha inicio</th>
+				<th class='accent'>Fecha fin</th>
+				<th class='accent number' *ngIf='userRole!="tester"'>Estimado en horas</th>
+				<th class='accent number' *ngIf='userRole=="lider"'>Costo por hora</th>
+				<th class='accent number' *ngIf='userRole=="lider"'>Costo calculado</th>
+				<th class='accent number' *ngIf='userRole=="tester"'>Número de incidencias</th>
+			</tr>
+			<tr *ngFor='let e of requerimientos | slice:paginacion.begin:paginacion.end'>
+			<!-- <tr *ngFor='let e of requerimientos | slice:paginacion.begin:paginacion.end' [class]='e.estatus.id'> -->
+				<td class='' *ngIf='userRole=="lider"'><input type="checkbox" [checked]="estaSeleccionado(e.id)" (change)="seleccionar($event, e.id)"></td>
+				<!--<td class='accent'><a routerLink="./{{e.id}}">{{e.id}}</a></td>	-->
+				<td class='accent string' style='white-space: nowrap;'><a routerLink="./{{e.id}}">{{e.idRequerimiento}}</a></td>	
+				<td class='accent string' style='white-space: nowrap;'><a routerLink="./{{e.id}}">{{e.idProyecto}}</a></td>	
+				<td class='accent string' *ngIf='userRole!="tester"'>{{e.descripcion}}</td>	
+				<td class='accent Ricefw' style='white-space: nowrap;'>{{e.ricefw.descripcion}}</td>	
+				<td class='accent string' style='white-space: nowrap;'>{{e.proyecto.nombre}}</td>	
+				<td class='accent Estatus' style='white-space: nowrap;'>
+					<span class="badge-status" 
+						[class]='e.estatus.id'>
+						{{e.estatus.descripcion}}
+					</span>
+					<span *ngIf="e.estatus.id == 'A0'" style="color: #26a69a;"><b> &#10004;</b></span>
+				</td>	
+				<td class='accent Estatus' style='white-space: nowrap;' *ngIf='userRole!="tester"'>
+					<span class="badge-status" 
+						[class]='e.estatusLider.id'>
+						{{e.estatusLider.descripcion}}
+					</span>
+				</td>	
+				<td class='accent Date' style='white-space: nowrap;'>{{e.fechaInicio}}</td>	
+				<td class='accent Date' style='white-space: nowrap;'>{{e.fechaFin}}</td>	
+				<td class='accent number' *ngIf='userRole!="tester"'>{{e.estimadoEnHoras}}</td>	
+				<td class='accent number' *ngIf='userRole=="lider"'>{{e.costoPorHora | currency : 'MXN' : 'symbol' : undefined : 'es-Mx'}}</td>
+				<td class='accent number' *ngIf='userRole=="lider"'>{{(e.costoPorHora * e.estimadoEnHoras) | currency : 'MXN' : 'symbol' : undefined : 'es-Mx'}}</td>
+				<td class='accent number' *ngIf='userRole=="tester"' [ngStyle]="{'color': e.tareas > 0 ? 'darkred' : 'rgba(0, 0, 0, 0.85)'}">{{e.tareas}}</td>
+			</tr>
+            <tr>
+                <td colspan="99" style="text-align: right;line-height: 24px;" class="mini">
+                    Registros por página
+                    <select [(ngModel)]="paginacion.size" (ngModelChange)="paginacion.fix()" style="margin: 0 8px; font-family: regular; height: 24px;">
+                        <option value="10">10</option>
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                    {{paginacion.begin + 1}}-{{paginacion.end}} de {{paginacion.array.length}}
+                    <button class="iigwo small" style="margin: 0 0 0 8px; padding:0;" (click)="paginacion.back();">
+                        <mat-icon svgIcon = "arrow-back"></mat-icon>
+                    </button>
+                    <button class="iigwo small" style="margin: 0 0 0 8px; padding:0;" (click)="paginacion.forward();">
+                        <mat-icon svgIcon = "arrow-forward"></mat-icon>
+                    </button>
+                </td>
+            </tr>
+    	</table>
+
+    </div>
+    
+    <div class='iigwo-loading' *ngIf="cargando">
+        <mat-spinner></mat-spinner>
+    </div>
+    
+</div>

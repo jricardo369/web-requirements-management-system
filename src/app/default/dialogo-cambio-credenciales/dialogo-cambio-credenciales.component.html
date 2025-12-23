@@ -1,0 +1,52 @@
+<h2 mat-dialog-title>Credenciales de {{usuario.nombre}}</h2>
+
+<mat-dialog-content style="width: 350px;">
+    <div class='tab-panel'>
+        <div class='tab-navigation'>
+            <button class='{{"iigwo" + (tab==1?" accent":"")}}' (click)='tab=1; limpiarCampos()'><label>Contraseña</label></button>
+            <button class='{{"iigwo" + (tab==2?" accent":"")}}' (click)='tab=2; limpiarCampos()'><label>Correo electrónico</label></button>
+        </div>
+        <div class='tab-content' *ngIf='tab==1'>
+            <p style="margin: 0 0 12px 0">Una buena contraseña debe ser dificil de adivinar y facil de recordar; pero tambien debe ser joven, acostumbrate
+                a cambiar tu contraseña periodicamente</p>
+            <div class="iigwo-input">
+                <label>Contraseña (actual)</label>
+                <input [(ngModel)]="password0" type="password">
+            </div>
+            <div class="iigwo-input">
+                <label>Nueva contraseña</label>
+                <input [(ngModel)]="password1" type="password">
+            </div>
+            <div class="iigwo-input">
+                <label>Nueva contraseña (repetir)</label>
+                <input [(ngModel)]="password2" type="password">
+            </div>
+            <p style="margin-top: -6px; margin-bottom: 0; font-size: 11px;">Deben coincidir ambas contraseñas</p>
+        </div>
+        <div class='tab-content' *ngIf='tab==2'>
+            <p style="margin: 0 0 12px 0">Si prefieres recibir tus notificaciones a una dirección distinta a <b>{{usuario.email}}</b>, cambia tu dirección
+                de correo electrónico</p>
+            <div class="iigwo-input">
+                <label>Contraseña</label>
+                <input [(ngModel)]="password0" type="password">
+            </div>
+            <div class="iigwo-input">
+                <label>Nueva dirección de correo electrónico</label>
+                <input [(ngModel)]="email1" type="email">
+            </div>
+            <div class="iigwo-input">
+                <label>Nueva dirección de correo electrónico (repetir)</label>
+                <input [(ngModel)]="email2" type="email">
+            </div>
+            <p style="margin-top: -6px; margin-bottom: 0; font-size: 11px;">Deben coincidir ambas direcciones</p>
+        </div>
+    </div>
+</mat-dialog-content>
+
+<mat-dialog-actions class='dialog-actions'>
+    <button *ngIf="tab==1" (click)="cerrar()" class="iigwo">Cancelar</button>
+    <button *ngIf="tab==1" (click)="cambiarPassword()" [disabled]="password1 == '' || password2 == ''" class="iigwo accent">Cambiar contraseña</button>
+
+    <button *ngIf="tab==2" (click)="cerrar()" class="iigwo">Cancelar</button>
+    <button *ngIf="tab==2" (click)="cambiarCorreo()" [disabled]="email1 == '' || email2 == ''" class="iigwo accent">Cambiar correo electrónico</button>
+</mat-dialog-actions>

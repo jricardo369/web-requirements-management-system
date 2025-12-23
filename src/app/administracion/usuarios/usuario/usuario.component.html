@@ -1,0 +1,93 @@
+<app-nav></app-nav>
+<div class='workspace-nav' [ngClass]="{
+    shortened: utilService.workspaceNavMenuShortened
+}">
+    <administrador-nav-component></administrador-nav-component>
+</div>
+<div class='workspace' [ngClass]="{
+    opened: utilService.workspaceNavMenuShortened
+}">
+    <div class='main'>
+    
+		<div class='menu'>
+		
+			<button class='iigwo' routerLink=".." style="background: none;margin-right: 24px;margin-left: -12px;">
+                <mat-icon svgIcon = "arrow-back"></mat-icon>
+            </button>
+			
+			<label class='home'>{{ creando ? 'Crear Usuario' : usuario.nombre}}</label>
+
+			<button class='iigwo' (click)='refrescar()' *ngIf="!creando">
+				<mat-icon svgIcon = "refresh"></mat-icon>
+				<label>Refrescar</label>
+			</button>
+
+			<button class='iigwo' (click)='eliminar()' *ngIf="!creando">
+				<mat-icon svgIcon = "delete"></mat-icon>
+				<label>Eliminar</label>
+			</button>
+			
+		</div>
+		
+    </div>
+    <div class='content'>
+	
+		<div [ngClass]="{'iigwo-input' : true, 'error': errores.id}" *ngIf="creando == false">
+			<label>Id</label>
+			<input [(ngModel)]="usuario.id" type="number" [attr.readonly]="creando ? null : false">
+		</div>
+		<p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.id">{{errores.id}}</p>
+	
+		<div [ngClass]="{'iigwo-input' : true, 'error': errores.username}">
+			<label>Usuario</label>
+			<input [(ngModel)]="usuario.username" type="string">
+		</div>
+		<p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.username">{{errores.username}}</p>
+	
+		<div [ngClass]="{'iigwo-input' : true, 'error': errores.password}">
+			<label>Contraseña</label>
+			<input [(ngModel)]="usuario.password" type="string">
+		</div>
+		<p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.password">{{errores.password}}</p>
+	
+		<div [ngClass]="{'iigwo-input' : true, 'error': errores.nombre}">
+			<label>Nombre</label>
+			<input [(ngModel)]="usuario.nombre" type="string">
+		</div>
+		<p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.nombre">{{errores.nombre}}</p>
+	
+		<div [ngClass]="{'iigwo-input' : true, 'error': errores.consultor}">
+			<label>Consultor</label>
+			<select [(ngModel)]="usuario.consultor">
+                <option *ngFor="let f of consultores" [ngValue]="f">{{f.nombre}}</option>
+            </select>
+		</div>
+		<p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.consultor">{{errores.consultor}}</p>
+	
+        <label style="margin-top:18px; display:block;">Permisos</label>
+		<p style="color:#D32F2F; margin-top: 2px; margin-bottom: 8px; font-size: 12px;" *ngIf="errores.permisos">{{errores.permisos}}</p>
+        <p style="margin-bottom: 8px; font-size: 11px;">Presiona el botón de abajo para agregar mas registros</p>
+        <div class='iigwo-item' *ngFor="let e of usuario.permisos">
+            <select [(ngModel)]="e.id">
+                <option *ngFor="let f of permisos" [ngValue]="f.id">{{f.descripcion}}</option>
+            </select>
+            <div class='iigwo-item-buttons'>
+                <button class='iigwo small'><mat-icon svgIcon = "delete" (click)="removerPermiso(e)" style="margin: auto;"></mat-icon></button>
+            </div>
+        </div>
+        <button class="iigwo" (click)="agregarPermiso()" style="margin-bottom:0">
+            <label>Agregar permiso</label>
+        </button>
+
+		<hr style="margin:24px 0;">
+		
+		<button class='iigwo accent' (click)='creando ? crear() : guardar()'><label>{{creando ? 'Crear' : 'Guardar'}}</label></button>		
+		<button class='iigwo' (click)='cancelar()'><label>Cancelar</label></button>
+		
+    </div>
+    
+    <div class='iigwo-loading' *ngIf="cargando">
+        <mat-icon svgIcon = "oval"></mat-icon>
+    </div>
+    
+</div>

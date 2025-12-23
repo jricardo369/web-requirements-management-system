@@ -1,0 +1,196 @@
+<app-nav></app-nav>
+<div class='workspace-nav' [ngClass]="{
+    shortened: utilService.workspaceNavMenuShortened
+}">
+    <lider-nav-component></lider-nav-component>
+</div>
+<div class='workspace' [ngClass]="{
+    opened: utilService.workspaceNavMenuShortened
+}">
+    <div class='main'>
+    
+		<div class='menu'>
+		
+			<button class='iigwo' routerLink=".." style="background: none;margin-right: 24px;margin-left: -12px;">
+                <mat-icon svgIcon = "arrow-back"></mat-icon>
+            </button>
+			
+			<label class='home'>{{ creando ? 'Crear Proyecto' : proyecto.nombre}}</label>
+			
+			<button class='iigwo' routerLink="/lider/requerimientos/crear-nuevo" *ngIf='!creando'>
+                <mat-icon svgIcon = "add-box"></mat-icon>
+				<label>Crear requerimiento</label>
+			</button>
+
+			<button class='iigwo' (click)='refrescar()' *ngIf="!creando">
+				<mat-icon svgIcon = "refresh"></mat-icon>
+				<label>Refrescar</label>
+			</button>
+
+			<button class='iigwo' (click)='eliminar()' *ngIf="!creando">
+				<mat-icon svgIcon = "delete"></mat-icon>
+				<label>Eliminar</label>
+			</button>
+			
+		</div>
+		
+    </div>
+    <div class='content'>
+	
+		<div [ngClass]="{'iigwo-input' : true, 'error': errores.id}" *ngIf="creando == false">
+			<label>Id</label>
+			<input [(ngModel)]="proyecto.id" type="number" [attr.readonly]="creando ? null : false">
+		</div>
+		<p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.id">{{errores.id}}</p>
+	
+		<div [ngClass]="{'iigwo-input' : true, 'error': errores.nombre}">
+			<label>Nombre</label>
+			<input [(ngModel)]="proyecto.nombre" type="string">
+		</div>
+		<p style="margin-top: -8px; margin-bottom: 18px; font-size: 11px;" *ngIf="errores.nombre">{{errores.nombre}}</p>
+
+		<h5 *ngIf="requerimientosFilters.length < 1" style="margin: 0 0 3px 0;">Búsqueda</h5>
+		<h5 *ngIf="requerimientosFilters.length > 0" style="margin: 0 0 12px 0;">Búsqueda</h5>
+
+		<div *ngFor="let f of requerimientosFilters">
+
+			<div class="iigwo-input inline">
+				<select [(ngModel)]="f.campo">
+					<option value="id">Interno</option>
+					<option value="idRequerimiento">Id del requerimiento</option>
+					<option value="idProyecto">Id del Proyecto/Ticket</option>
+					<option value="descripcion">Descripción</option>
+					<option value="consultor.nombre">Consultor</option>
+					<option value="ricefw.descripcion">RICEFW</option>
+					<option value="estatus.descripcion">Estatus</option>
+					<option value="estatusLider.descripcion">Estatus lider</option>
+					<option value="fechaInicio">Fecha inicio</option>
+					<option value="fechaFin">Fecha fin</option>
+					<option value="estimadoEnHoras">Estimado en horas</option>
+					<option value="costoPorHora">Costo por hora</option>
+				</select>
+			</div>
+
+			<div class="iigwo-input inline">
+				<select [(ngModel)]="f.operador">
+					<option value="==">Igual a</option>
+					<option value=">">Mayor que</option>
+					<option value=">=">Mayor o Igual que</option>
+					<option value="<">Menor que</option>
+					<option value="<=">Menor o Igual que</option>
+					<option value="!=">Diferente a</option>
+					<option value="startsWith">Comienza con</option>
+					<option value="endsWith">Termina con</option>
+					<option value="includes">Contiene</option>
+				</select>
+			</div>
+
+			<div class="iigwo-input inline">
+				<input placeholder="Texto / Número" [(ngModel)]="f.valor">
+			</div>
+
+			<button class="iigwo small" style="padding:0" (click)="agregarFiltro()">
+				<mat-icon svgIcon="add"></mat-icon>
+			</button>
+
+			<button class="iigwo small" style="padding:0" (click)="eliminarFiltro(f)">
+				<mat-icon svgIcon="remove"></mat-icon>
+			</button>
+			<br>
+		</div>
+
+		<button *ngIf='requerimientosFilters.length > 0' class="accent iigwo small" (click)="aplicarFiltros()">Aplicar filtros</button>
+		<button *ngIf='requerimientosFilters.length > 0' class="iigwo small" (click)="limpiarFiltros()">Limpiar filtros</button>
+		<p *ngIf='requerimientosFilters.length == 0' style="font-size:11px;">
+			Agrega uno o más filtros para facilitar la búsqueda de requerimientos
+		</p>
+		<button *ngIf='requerimientosFilters.length == 0' class="iigwo small" (click)="agregarFiltro()">Agregar filtro</button>
+
+	
+		<label style="margin-top:18px; display:block;" *ngIf='!creando'>Requerimientos</label>
+		<p style="margin-top: 2px;margin-bottom: 8px;font-size: 11px;" *ngIf='!creando'>Lista de requerimientos pertenecientes a este proyecto</p>
+
+		<div style="
+		position: absolute;
+		right: 2px;
+		margin-top: -18px;
+		padding-right: 15px;
+		display: inline-flex;">
+			<p class='accent' style="font-size:11px; color:#009688;">Total de requerimientos: {{totalRequerimientos}} reqs.</p>
+			<p class='accent' style="font-size:11px; color:#009688;">Total de horas: {{totalHoras}} hrs.</p>
+		</div>
+		
+    	<table *ngIf='!creando' class='big' style='width:100%; border-top: 1px solid rgba(0, 0, 0, 0.1);'>
+			<tr>
+				<th class='accent number'>Interno</th>
+				<th class='accent'>Id del Requerimiento</th>
+				<th class='accent'>Id del Proyecto/Ticket</th>
+				<th class='accent'>Descripción</th>
+				<th class='accent'>Consultor</th>
+				<th class='accent'>RICEFW</th>
+				<th class='accent'>Estatus</th>
+				<th class='accent'>Estatus lider</th>
+				<th class='accent'>Fecha inicio</th>
+				<th class='accent'>Fecha fin</th>
+				<th class='accent number'>Estimado en horas</th>
+				<th class='accent number'>Costo por hora</th>
+				<th class='accent number'>Costo calculado</th>
+			</tr>
+			<tr *ngFor='let e of requerimientos | slice:paginacionRequerimientos.begin:paginacionRequerimientos.end' [class]='e.estatus.id'>
+				<td class='accent number'><a routerLink="{{e.id}}">{{e.id}}</a></td>
+				<td class='accent string'><a routerLink="{{e.id}}">{{e.idRequerimiento}}</a></td>
+				<td class='accent string'><a routerLink="{{e.id}}">{{e.idProyecto}}</a></td>
+				<td class='accent string'>{{e.descripcion}}</td>
+				<td class='accent Consultor'>{{e.consultor ? e.consultor.nombre : ''}}</td>
+				<td class='accent Ricefw'>{{e.ricefw.descripcion}}</td>
+				<td class='accent Estatus'>
+					<span class="badge-status" 
+						[class]='e.estatus.id'>
+						{{e.estatus.descripcion}}
+					</span>
+					<span *ngIf="e.estatus.id == 'A0'" style="color: #26a69a;"><b> &#10004;</b></span>
+				</td>
+				<td class='accent Estatus'>
+					<span class="badge-status" 
+						[class]='e.estatusLider.id'>
+						{{e.estatusLider.descripcion}}
+					</span>
+				</td>
+				<td class='accent Date'>{{e.fechaInicio}}</td>
+				<td class='accent Date'>{{e.fechaFin}}</td>
+				<td class='accent number'>{{e.estimadoEnHoras}}</td>
+				<td class='accent number'>{{e.costoPorHora | currency : 'MXN' : 'symbol' : undefined : 'es-Mx'}}</td>
+				<td class='accent number'>{{(e.costoPorHora * e.estimadoEnHoras) | currency : 'MXN' : 'symbol' : undefined : 'es-Mx'}}</td>
+			</tr>
+            <tr *ngIf="requerimientos">
+                <td colspan="99" style="text-align: right;line-height: 24px;" class="mini">
+                    Registros por página
+                    <select [(ngModel)]="paginacionRequerimientos.size" (ngModelChange)="paginacionRequerimientos.fix()" style="margin: 0 8px; font-family: regular; height: 24px;">
+                        <option value="10">10</option>
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                    {{paginacionRequerimientos.begin + 1}}-{{paginacionRequerimientos.end}} de {{paginacionRequerimientos.array.length}}
+                    <button class="iigwo small" style="margin: 0 0 0 8px; padding:0;" (click)="paginacionRequerimientos.back();">
+                        <mat-icon svgIcon = "arrow-back"></mat-icon>
+                    </button>
+                    <button class="iigwo small" style="margin: 0 0 0 8px; padding:0;" (click)="paginacionRequerimientos.forward();">
+                        <mat-icon svgIcon = "arrow-forward"></mat-icon>
+                    </button>
+                </td>
+            </tr>
+		</table>
+
+		<hr style="margin:24px 0;">
+		
+		<button class='iigwo accent' (click)='creando ? crear() : guardar()'><label>{{creando ? 'Crear' : 'Guardar'}}</label></button>		
+		<button class='iigwo' (click)='cancelar()'><label>Cancelar</label></button>
+		
+    </div>
+    
+    <div class='iigwo-loading' *ngIf="cargando">
+        <mat-icon svgIcon = "oval"></mat-icon>
+    </div>
+    
+</div>
